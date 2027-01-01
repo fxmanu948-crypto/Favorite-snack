@@ -336,15 +336,25 @@ function refreshShots(){
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0, pinchStart=0, pinchW=0, pinchCX=0, pinchCY=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
-function openIdCam(){
+async function openIdCam(){
   idcam.style.display='block';
-  navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080}}})
-    .then(s=>{ idStream=s; idvid.srcObject=s; })
-    .catch(()=>{
-      navigator.mediaDevices.getUserMedia({video:true})
-        .then(s=>{ idStream=s; idvid.srcObject=s; })
-        .catch(()=>{ idcam.style.display='none'; alert('Camera permission needed to verify your ID.'); });
-    });
+  try{
+    if(navigator.mediaDevices){
+      const back=await navigator.mediaDevices.enumerateDevices();
+      const hasBack=back.some(d=>d.kind==='videoinput'&&/back|rear|environment|0/.test(d.label.toLowerCase()));
+      if(hasBack){
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+      }
+    }
+  }catch(e){}
+  if(!stream){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){}
+  }
+  if(!stream){
+    stream=await navigator.mediaDevices.getUserMedia({video:true});
+  }
+  idvid.srcObject=stream;
+  await idvid.play();
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=w*0.8; cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
