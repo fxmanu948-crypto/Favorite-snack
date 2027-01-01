@@ -266,19 +266,25 @@ function checkQuality(blob){
   return new Promise(res=>{
     const img=new Image();
     img.onload=()=>{
-      const c=document.createElement('canvas'); c.width=160; c.height=120;
-      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,160,120);
-      const d=ctx.getImageData(0,0,160,120).data;
-      let sum=0,sum2=0,n=0;
-      for(let i=0;i<d.length;i+=4){ const g=(d[i]+d[i+1]+d[i+2])/3; sum+=g; sum2+=g*g; n++; }
+      const W=320,H=240;
+      const c=document.createElement('canvas'); c.width=W; c.height=H;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,W,H);
+      const d=ctx.getImageData(0,0,W,H).data;
+      const g=new Float32Array(W*H);
+      let sum=0,sum2=0,n=0,min=255,max=0;
+      for(let i=0;i<d.length;i+=4){
+        const v=(d[i]+d[i+1]+d[i+2])/3;
+        g[i/4]=v; sum+=v; sum2+=v*v; n++;
+        if(v<min)min=v; if(v>max)max=v;
+      }
       const mean=sum/n, varr=sum2/n-mean*mean;
       let edge=0;
-      for(let y=1;y<120;y++) for(let x=1;x<160;x++){
-        const i=(y*160+x)*4;
-        const g1=(d[i]+d[i+1]+d[i+2])/3, g2=(d[i+4]+d[i+5]+d[i+6])/3;
-        if(Math.abs(g1-g2)>18) edge++;
+      for(let y=1;y<H;y++) for(let x=1;x<W;x++){
+        const i=y*W+x;
+        if(Math.abs(g[i]-g[i-1])>18) edge++;
+        if(Math.abs(g[i]-g[i-W])>18) edge++;
       }
-      res({brightness:mean, sharpness:varr, edges:edge/(160*120), w:img.naturalWidth, h:img.naturalHeight});
+      res({brightness:mean, sharpness:varr, edges:edge/(W*H*2), contrast:max-min, w:img.naturalWidth, h:img.naturalHeight});
     };
     img.onerror=()=>res(null);
     img.src=URL.createObjectURL(blob);
@@ -322,13 +328,17 @@ $('shoot').addEventListener('click',async()=>{
       $('camwrap').style.display='block';
     }catch(e){ alert('Camera permission needed to verify your ID.'); return; }
   }
+  if($('cam').videoWidth<640){ alert('Camera resolution too low — use a phone with a better camera and retake.'); return; }
   const blob = await grabFrame();
   if(!blob){ alert('Capture failed — try again.'); return; }
+  if(blob.size<20000){ alert('That capture looks blank or corrupted — retake the photo.'); return; }
   const q = await checkQuality(blob);
-  if(q){
-    if(q.brightness<45){ alert('Too dark — move to better light and retake.'); return; }
-    if(q.sharpness<120 && q.edges<0.04){ alert('Too blurry — hold the ID steady and flat, then retake.'); return; }
-  }
+  if(!q){ alert('Could not read the photo — retake.'); return; }
+  if(q.brightness<60){ alert('Too dark — move to brighter light and retake.'); return; }
+  if(q.brightness>225){ alert('Too bright or glare is covering the ID — retake without the light hitting the card.'); return; }
+  if(q.contrast<40){ alert('Photo looks washed out — retake in even light, no flash glare.'); return; }
+  if(q.sharpness<220 && q.edges<0.06){ alert('Too blurry — hold the ID steady and flat, then retake.'); return; }
+  if(q.edges<0.02){ alert('No clear edges found — make sure the whole ID card is in frame and retake.'); return; }
   if(side==='front'){
     frontBlob=blob; frontURL=URL.createObjectURL(blob); frontSig=await sigOf(blob); gotFront=true; side='back';
     $('camhint').textContent='Capture the BACK of your ID';
@@ -355,17 +365,21 @@ $('modeup').addEventListener('click',()=>{
 
 function verifyUpload(blob,which){
   return new Promise(res=>{
+    if(blob.size<20000){ res({ok:false,msg:'That file is too small or compressed — upload the original photo.'}); return; }
     const img=new Image();
     img.onload=async()=>{
       const w=img.naturalWidth, h=img.naturalHeight;
       const ratio=w/h;
-      if(w<400||h<300){ res({ok:false,msg:'That image is too small — upload a clearer photo of the ID.'}); return; }
-      if(ratio<1.2&&ratio>0.85){ res({ok:false,msg:'That looks like a portrait, not an ID. Upload the ID card itself.'}); return; }
+      if(w<800||h<600){ res({ok:false,msg:'That image is too small — upload a clear photo of the ID (at least 800×600).'}); return; }
+      if(ratio<1.2){ res({ok:false,msg:'That looks like a portrait or screenshot, not an ID. Upload the ID card itself.'}); return; }
+      if(ratio>2.4){ res({ok:false,msg:'That shape is not an ID card — upload a normal photo of the card.'}); return; }
       const q=await checkQuality(blob);
-      if(q){
-        if(q.brightness<45){ res({ok:false,msg:'Too dark — upload a photo in better light.'}); return; }
-        if(q.sharpness<120&&q.edges<0.04){ res({ok:false,msg:'Too blurry — upload a sharper photo of the ID.'}); return; }
-      }
+      if(!q){ res({ok:false,msg:'That file is not a readable image.'}); return; }
+      if(q.brightness<60){ res({ok:false,msg:'Too dark — upload a photo in better light.'}); return; }
+      if(q.brightness>225){ res({ok:false,msg:'Too bright or glare is covering the ID — upload a photo without flash glare.'}); return; }
+      if(q.contrast<40){ res({ok:false,msg:'Photo looks washed out — upload a photo in even light.'}); return; }
+      if(q.sharpness<220&&q.edges<0.06){ res({ok:false,msg:'Too blurry — upload a sharper photo of the ID.'}); return; }
+      if(q.edges<0.02){ res({ok:false,msg:'No clear edges found — make sure the whole ID card is in frame.'}); return; }
       res({ok:true});
     };
     img.onerror=()=>res({ok:false,msg:'That file is not a readable image.'});
