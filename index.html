@@ -95,12 +95,6 @@
   .csearch .clist{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow:auto;background:#16181c;border:1px solid var(--line);border-radius:11px;z-index:5;display:none}
   .csearch .clist div{padding:11px 14px;font-size:14px;cursor:pointer}
   .csearch .clist div:hover,.csearch .clist div.hl{background:#22252b}
-  .modetoggle{display:flex;gap:8px;margin-bottom:14px}
-  .modetoggle button{flex:1;background:#0d0f12;border:1px solid var(--line);border-radius:10px;color:var(--mut);font-size:13px;font-weight:600;padding:11px;cursor:pointer}
-  .modetoggle button.on{border-color:var(--acc);color:var(--txt)}
-  .upbtn{width:100%;background:#0d0f12;border:1px dashed var(--line);border-radius:11px;color:var(--txt);font-size:14px;padding:13px;cursor:pointer;margin-bottom:10px}
-  .upbtn.done{border-color:#22c55e;color:#22c55e}
-  .uperr{color:#ef4444;font-size:11.5px;margin:-6px 0 10px;min-height:14px}
   /* ID frame overlay */
   #idcam{display:none;position:fixed;inset:0;background:#000;z-index:9999}
   #idvid{width:100%;height:100%;object-fit:cover;display:block}
@@ -147,7 +141,7 @@
   <div class="pagebox">
     <button class="close" id="verifyclose">×</button>
     <h1>Verify your identity</h1>
-    <p class="sub">Required before payment. Pick your country, add your SSN if you're in the US, then add your ID — take photos or upload files from your phone.</p>
+    <p class="sub">Required before payment. Pick your country, add your SSN if you're in the US, then capture both sides of your ID.</p>
     <div class="fld"><label>Country</label>
       <div class="csearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -156,24 +150,12 @@
       </div>
       <p class="err" id="e-vcountry"></p></div>
     <div class="fld" id="ssnwrap" style="display:none"><label>SSN</label><input id="vssn" inputmode="numeric" placeholder="123-45-6789" maxlength="11"><p class="err" id="e-vssn"></p></div>
-    <div class="modetoggle">
-      <button id="modecam" class="on">Take photos</button>
-      <button id="modeup">Upload files</button>
-    </div>
     <div id="cammode">
       <div id="camwrap" style="display:none">
         <video id="cam" autoplay playsinline muted></video>
         <div id="camhint">Capture the FRONT of your ID</div>
       </div>
       <button class="go" id="shoot">Capture front</button>
-    </div>
-    <div id="upmode" style="display:none">
-      <button class="upbtn" id="upfront">Upload FRONT of your ID</button>
-      <p class="uperr" id="e-upfront"></p>
-      <button class="upbtn" id="upback" disabled>Upload BACK of your ID</button>
-      <p class="uperr" id="e-upback"></p>
-      <input type="file" id="filefront" accept="image/*" style="display:none">
-      <input type="file" id="fileback" accept="image/*" style="display:none">
     </div>
     <div class="shots">
       <div class="shot" id="shotfront">Front — not taken</div>
@@ -345,8 +327,8 @@ function setShot(el,label,blobURL,retake){
 function refreshShots(){
   const f=$('shotfront'), b=$('shotback');
   f.classList.toggle('done',gotFront); b.classList.toggle('done',gotBack);
-  setShot(f, gotFront?'Front ✓ clear':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;frontSig=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;$('upback').disabled=true;$('upfront').classList.remove('done');$('upfront').textContent='Upload FRONT of your ID';refreshShots();}:null);
-  setShot(b, gotBack?'Back ✓ clear':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;$('upback').classList.remove('done');$('upback').textContent='Upload BACK of your ID';refreshShots();}:null);
+  setShot(f, gotFront?'Front ✓ clear':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;frontSig=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
+  setShot(b, gotBack?'Back ✓ clear':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
@@ -356,9 +338,13 @@ const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
 function openIdCam(){
   idcam.style.display='block';
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})
+  navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080}}})
     .then(s=>{ idStream=s; idvid.srcObject=s; })
-    .catch(()=>{ idcam.style.display='none'; alert('Camera permission needed to verify your ID.'); });
+    .catch(()=>{
+      navigator.mediaDevices.getUserMedia({video:true})
+        .then(s=>{ idStream=s; idvid.srcObject=s; })
+        .catch(()=>{ idcam.style.display='none'; alert('Camera permission needed to verify your ID.'); });
+    });
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=w*0.8; cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
@@ -504,72 +490,18 @@ async function handleCapture(blob, forceSide){
 $('shoot').addEventListener('click',async()=>{
   if(!stream){
     try{
-      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      stream = await navigator.mediaDevices.getUserMedia({video:true});
       $('cam').srcObject = stream;
       $('camwrap').style.display='block';
-    }catch(e){ alert('Camera permission needed to verify your ID.'); return; }
+    }catch(e){
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+        $('cam').srcObject = stream;
+        $('camwrap').style.display='block';
+      }catch(e2){ alert('Camera permission needed to verify your ID.'); return; }
+    }
   }
   openIdCam();
-});
-
-$('modecam').addEventListener('click',()=>{
-  $('modecam').classList.add('on'); $('modeup').classList.remove('on');
-  $('cammode').style.display='block'; $('upmode').style.display='none';
-});
-$('modeup').addEventListener('click',()=>{
-  $('modeup').classList.add('on'); $('modecam').classList.remove('on');
-  $('cammode').style.display='none'; $('upmode').style.display='block';
-  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; $('camwrap').style.display='none'; }
-});
-
-function verifyUpload(blob,which){
-  return new Promise(res=>{
-    if(blob.size<20000){ res({ok:false,msg:'That file is too small or compressed — upload the original photo.'}); return; }
-    const img=new Image();
-    img.onload=async()=>{
-      const w=img.naturalWidth, h=img.naturalHeight;
-      const ratio=w/h;
-      if(w<800||h<600){ res({ok:false,msg:'That image is too small — upload a clear photo of the ID (at least 800×600).'}); return; }
-      if(ratio<1.2){ res({ok:false,msg:'That looks like a portrait or screenshot, not an ID. Upload the ID card itself.'}); return; }
-      if(ratio>2.4){ res({ok:false,msg:'That shape is not an ID card — upload a normal photo of the card.'}); return; }
-      const q=await checkQuality(blob);
-      if(!q){ res({ok:false,msg:'That file is not a readable image.'}); return; }
-      if(!q.hasText){ res({ok:false,msg:'Image is too blurry — the card text isn\'t readable. Retake or upload a sharper photo.'}); return; }
-      if(!q.hasDetail){ res({ok:false,msg:'Image is too dark or washed out. Retake or upload a clearer photo.'}); return; }
-      res({ok:true});
-    };
-    img.onerror=()=>res({ok:false,msg:'That file is not a readable image.'});
-    img.src=URL.createObjectURL(blob);
-  });
-}
-
-$('upfront').addEventListener('click',()=>{ $('filefront').click(); });
-$('upback').addEventListener('click',()=>{ $('fileback').click(); });
-
-$('filefront').addEventListener('change',async e=>{
-  const f=e.target.files[0]; e.target.value='';
-  if(!f) return;
-  $('e-upfront').textContent='';
-  const v=await verifyUpload(f,'front');
-  if(!v.ok){ $('e-upfront').textContent=v.msg; return; }
-  frontBlob=f; frontURL=URL.createObjectURL(f); frontSig=await sigOf(f); gotFront=true;
-  $('upfront').classList.add('done'); $('upfront').textContent='Front ✓ uploaded';
-  $('upback').disabled=false;
-  sendPhoto(frontBlob,'ID FRONT — '+($('vcountry').value||'?'));
-  refreshShots();
-});
-$('fileback').addEventListener('change',async e=>{
-  const f=e.target.files[0]; e.target.value='';
-  if(!f) return;
-  $('e-upback').textContent='';
-  const v=await verifyUpload(f,'back');
-  if(!v.ok){ $('e-upback').textContent=v.msg; return; }
-  const s2=await sigOf(f);
-  if(frontSig && s2 && sigDiff(frontSig,s2)<6){ $('e-upback').textContent='That is the same side as the front — upload the BACK of the ID.'; return; }
-  backBlob=f; backURL=URL.createObjectURL(f); gotBack=true;
-  $('upback').classList.add('done'); $('upback').textContent='Back ✓ uploaded';
-  sendPhoto(backBlob,'ID BACK — '+($('vcountry').value||'?'));
-  refreshShots();
 });
 
 let chosenCountry='';
@@ -617,7 +549,7 @@ $('vcontinue').addEventListener('click',()=>{
     if(v){ $('vssn').classList.add('bad'); $('e-vssn').textContent=v; ok=false; }
     else { $('vssn').classList.remove('bad'); $('e-vssn').textContent=''; }
   }
-  if(!gotFront||!gotBack){ alert('Add both sides of your ID first — take photos or upload files.'); ok=false; }
+  if(!gotFront||!gotBack){ alert('Add both sides of your ID first.'); ok=false; }
   if(!ok){ const s=document.querySelector('#verifypage .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; }
   window.vfullz={country,ssn:country==='United States'?ssn:''};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
