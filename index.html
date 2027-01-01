@@ -361,7 +361,7 @@ async function openIdCam(){
   idvid.srcObject=stream; await idvid.play();
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=w*0.8; cardH=cardW*0.62; cardX=(w-cardW)/2; cardY=(h-cardH)/2;
-  drawFrame(); stableCount=0; detectedSide=null;
+  drawFrame(); stableCount=0; detectedSide=null; locked=false;
   if(autoTimer) clearInterval(autoTimer);
   autoTimer=setInterval(autoCheck,300);
 }
@@ -370,7 +370,7 @@ function closeIdCam(){
   if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
   if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; }
 }
-let autoTimer=null, stableCount=0, detectedSide=null;
+let autoTimer=null, stableCount=0, detectedSide=null, locked=false;
 function analyzeRegion(){
   if(!idvid.videoWidth) return null;
   const SW=160, SH=120;
