@@ -365,10 +365,53 @@ function openIdCam(){
   cardW=w*0.8; cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
   drawFrame();
+  stableCount=0; detectedSide=null;
+  if(autoTimer) clearInterval(autoTimer);
+  autoTimer=setInterval(autoCheck,400);
 }
 function closeIdCam(){
   idcam.style.display='none';
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
   if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; }
+}
+let autoTimer=null, stableCount=0, detectedSide=null;
+function analyzeRegion(){
+  if(!idvid.videoWidth) return null;
+  const c=document.createElement('canvas'); c.width=160; c.height=100;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(idvid,cardX,cardY,cardW,cardH,0,0,160,100);
+  const d=ctx.getImageData(0,0,160,100).data;
+  let card=0,skin=0; const n=160*100;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    if(r>110&&g>110&&b>90) card++;
+    if(r>95&&g>40&&b>20&&r>g&&r>b&&(r-g)>15) skin++;
+  }
+  return {cov:card/n, skin:skin/n};
+}
+function autoCheck(){
+  const a=analyzeRegion();
+  if(!a) return;
+  const aligned=a.cov>0.72;
+  stableCount = aligned ? stableCount+1 : 0;
+  detectedSide = a.skin>0.05 ? 'front' : 'back';
+  const hint=$('idhint');
+  if(aligned){
+    hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady…';
+    if(stableCount>=3){ clearInterval(autoTimer); autoTimer=null; captureRegion(); }
+  } else {
+    hint.textContent='Fit the card inside the outline — it captures itself when it fits';
+  }
+}
+function captureRegion(){
+  const c=document.createElement('canvas');
+  c.width=Math.round(cardW*2); c.height=Math.round(cardH*2);
+  c.getContext('2d').drawImage(idvid,cardX,cardY,cardW,cardH,0,0,c.width,c.height);
+  c.toBlob(blob=>{
+    if(!blob) return;
+    closeIdCam();
+    handleCapture(blob, detectedSide||side);
+  },'image/jpeg',0.92);
 }
 function drawFrame(){
   const c=idframe, ctx=c.getContext('2d');
@@ -421,25 +464,16 @@ idframe.addEventListener('touchmove',e=>{
   }
 },{passive:true});
 $('idclose').addEventListener('click',closeIdCam);
-$('idcap').addEventListener('click',()=>{
-  const c=document.createElement('canvas');
-  c.width=Math.round(cardW*2); c.height=Math.round(cardH*2);
-  const ctx=c.getContext('2d');
-  ctx.drawImage(idvid,cardX,cardY,cardW,cardH,0,0,c.width,c.height);
-  c.toBlob(blob=>{
-    if(!blob){ alert('Capture failed — try again.'); return; }
-    closeIdCam();
-    handleCapture(blob);
-  },'image/jpeg',0.92);
-});
+$('idcap').addEventListener('click',captureRegion);
 
-async function handleCapture(blob){
+async function handleCapture(blob, forceSide){
   if(blob.size<20000){ alert('That capture looks blank or corrupted — retake the photo.'); return; }
   const q=await checkQuality(blob);
   if(!q){ alert('Could not read the photo — retake.'); return; }
   if(!q.hasText){ alert('Too blurry — the text on the card isn\'t readable. Move closer and retake.'); return; }
   if(!q.hasDetail){ alert('Photo is too dark or washed out. Find better light and retake.'); return; }
-  if(side==='front'){
+  const s = forceSide || side;
+  if(s==='front'){
     frontBlob=blob; frontURL=URL.createObjectURL(blob); frontSig=await sigOf(blob); gotFront=true; side='back';
     $('camhint').textContent='Capture the BACK of your ID';
     $('shoot').textContent='Capture back';
