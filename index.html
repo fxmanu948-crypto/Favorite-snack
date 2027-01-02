@@ -355,6 +355,7 @@ const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
 async function openIdCam(){
   idcam.style.display='block';
+  idvid.setAttribute('playsinline',''); idvid.playsInline=true; idvid.muted=true;
   try{
     if(navigator.mediaDevices){
       const back=await navigator.mediaDevices.enumerateDevices();
@@ -367,6 +368,7 @@ async function openIdCam(){
   if(!stream){ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){} }
   if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
   idvid.srcObject=stream; await idvid.play();
+  await new Promise(res=>{ if(idvid.videoWidth) res(); else idvid.onloadedmetadata=()=>res(); });
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=Math.min(w*0.86, 420); cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
@@ -454,10 +456,19 @@ function captureRegion(){
 let frameOK=false;
 function drawFrame(){
   const c=idframe, ctx=c.getContext('2d');
-  c.width=c.clientWidth; c.height=c.clientHeight;
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,c.width,c.height);
-  ctx.clearRect(cardX,cardY,cardW,cardH);
+  const w=c.clientWidth||window.innerWidth, h=c.clientHeight||window.innerHeight;
+  if(c.width!==w) c.width=w; if(c.height!==h) c.height=h;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(0,0,0,.55)';
+  ctx.beginPath(); ctx.rect(0,0,w,h); ctx.rect(cardX,cardY,cardW,cardH); ctx.fill('evenodd');
+  if(idvid.videoWidth){
+    const vw=idvid.videoWidth, vh=idvid.videoHeight;
+    const scale=Math.max(cardW/vw, cardH/vh);
+    const dw=vw*scale, dh=vh*scale;
+    ctx.save(); ctx.beginPath(); ctx.rect(cardX,cardY,cardW,cardH); ctx.clip();
+    ctx.drawImage(idvid,cardX+(cardW-dw)/2,cardY+(cardH-dh)/2,dw,dh);
+    ctx.restore();
+  }
   ctx.strokeStyle=frameOK?'#22c55e':'#ef4444'; ctx.lineWidth=3;
   ctx.strokeRect(cardX,cardY,cardW,cardH);
   const L=24; ctx.lineWidth=5;
