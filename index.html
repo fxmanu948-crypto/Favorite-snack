@@ -349,24 +349,20 @@ function refreshShots(){
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
-// ---- ID frame overlay: fixed frame, green only when all 4 edges are inside the frame, 10s hold, no front/back detection ----
+// ---- ID frame overlay: fixed frame, green only when a rectangular object fills 70–90% of the frame, 10s hold ----
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
+let facing='environment';
 
 async function openIdCam(){
   idcam.style.display='block';
   idvid.setAttribute('playsinline',''); idvid.playsInline=true; idvid.muted=true;
   try{
-    if(navigator.mediaDevices){
-      const back=await navigator.mediaDevices.enumerateDevices();
-      const hasBack=back.some(d=>d.kind==='videoinput'&&/back|rear|environment|0/.test(d.label.toLowerCase()));
-      if(hasBack){
-        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-      }
-    }
-  }catch(e){}
-  if(!stream){ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){} }
-  if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
+  }catch(e){
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); }
+    catch(e2){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
+  }
   idvid.srcObject=stream; await idvid.play();
   await new Promise(res=>{ if(idvid.videoWidth) res(); else idvid.onloadedmetadata=()=>res(); });
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
@@ -420,14 +416,15 @@ function analyzeRegion(){
 function autoCheck(){
   const a=analyzeRegion(); if(!a) return;
   const hint=$('idhint');
-  let edgesOK=false;
+  let rectOK=false;
   if(a.box){
-    const m=0.02;
-    edgesOK=a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
+    const area=a.box.w*a.box.h;
+    const ar=a.box.w/a.box.h;
+    rectOK=area>=0.70&&area<=0.90&&ar>=0.9&&ar<=2.6;
   }
   const wasOK=frameOK;
-  frameOK=edgesOK;
-  if(!edgesOK) problem='Card not fully in frame — move it so all 4 edges are inside';
+  frameOK=rectOK;
+  if(!rectOK) problem='Hold a rectangular card inside the frame';
   else problem='';
   if(frameOK!==wasOK){ stableCount=0; drawFrame(); }
   if(!frameOK){ stableCount=0; }
@@ -438,7 +435,7 @@ function autoCheck(){
     hint.style.color='#ff5a5a';
   } else {
     hint.style.color='#fff';
-    hint.textContent='All 4 edges clear — holding green, capturing in '+secs+'s…';
+    hint.textContent='Card detected — holding green, capturing in '+secs+'s…';
     if(stableCount>=33){ clearInterval(autoTimer); autoTimer=null; captureRegion(); }
   }
   drawFrame();
@@ -446,11 +443,12 @@ function autoCheck(){
 function captureRegion(){
   const vw=idvid.videoWidth, vh=idvid.videoHeight;
   if(!vw) return;
-  const scale=vw/(idframe.clientWidth||window.innerWidth);
-  const sx=cardX*scale, sy=cardY*scale, sw=cardW*scale, sh=cardH*scale;
+  const scale=Math.max(cardW/vw, cardH/vh);
+  const dw=vw*scale, dh=vh*scale;
+  const dx=cardX+(cardW-dw)/2, dy=cardY+(cardH-dh)/2;
   const c=document.createElement('canvas');
-  c.width=Math.round(sw); c.height=Math.round(sh);
-  c.getContext('2d').drawImage(idvid,sx,sy,sw,sh,0,0,c.width,c.height);
+  c.width=Math.round(cardW); c.height=Math.round(cardH);
+  c.getContext('2d').drawImage(idvid,dx,dy,dw,dh,0,0,c.width,c.height);
   c.toBlob(blob=>{ if(!blob) return; closeIdCam(); handleCapture(blob); },'image/jpeg',0.95);
 }
 let frameOK=false;
@@ -479,31 +477,22 @@ function drawFrame(){
 }
 $('idclose').addEventListener('click',closeIdCam);
 
-let camList=[], camIdx=0;
-async function listCams(){
-  try{
-    const all=await navigator.mediaDevices.enumerateDevices();
-    camList=all.filter(d=>d.kind==='videoinput').map(d=>d.deviceId);
-  }catch(e){ camList=[]; }
-}
 function flashLabel(t){
   const el=$('camlabel'); el.textContent=t; el.style.opacity='1';
   clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },1200);
 }
 async function switchCam(){
-  if(!camList.length) await listCams();
-  if(camList.length<2){ flashLabel('ONE CAMERA'); return; }
-  camIdx=(camIdx+1)%camList.length;
+  facing=(facing==='environment')?'user':'environment';
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:camList[camIdx]},width:{ideal:1920},height:{ideal:1080}}});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
   }catch(e){
-    try{ stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:camList[camIdx]}}); }
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); }
     catch(e2){ return; }
   }
   idvid.srcObject=stream; await idvid.play();
   stableCount=0; frameOK=false; problem=''; drawFrame();
-  flashLabel(camIdx===0?'BACK':'FRONT');
+  flashLabel(facing==='environment'?'BACK':'FRONT');
 }
 $('idflip').addEventListener('click',switchCam);
 
