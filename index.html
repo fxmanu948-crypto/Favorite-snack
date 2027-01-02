@@ -167,13 +167,13 @@ input.good{border-color:#22c55e}
 <div id="cammode">
 <div id="camwrap" style="display:none">
 <video id="cam" autoplay playsinline muted></video>
-<div id="camhint">Capture the FRONT of your ID</div>
+<div id="camhint">Capture the first side of your ID</div>
 </div>
-<button class="go" id="shoot">Capture front</button>
+<button class="go" id="shoot">Capture first side</button>
 </div>
 <div class="shots">
-<div class="shot" id="shotfront">Front — not taken</div>
-<div class="shot" id="shotback">Back — locked until front</div>
+<div class="shot" id="shotfront">Side 1 — not taken</div>
+<div class="shot" id="shotback">Side 2 — locked until side 1</div>
 </div>
 <button class="go" id="vcontinue" disabled>Continue to payment</button>
 </div>
@@ -349,7 +349,7 @@ function refreshShots(){
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
-// ---- ID frame overlay: fixed frame, green only when all 4 corners visible, 10s hold, no front/back detection ----
+// ---- ID frame overlay: fixed frame, green only when all 4 corners visible, hold, no front/back detection ----
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
@@ -408,34 +408,20 @@ function analyzeRegion(){
       for(let x=Math.floor(gx*cw);x<Math.floor((gx+1)*cw);x++) n+=e[y*SW+x];
     if(n>cw*ch*0.12){ if(gx<x0)x0=gx; if(gx>x1)x1=gx; if(gy<y0)y0=gy; if(gy>y1)y1=gy; }
   }
-  let skin=0;
-  for(let i=0;i<d.length;i+=4){
-    const r=d[i],gg=d[i+1],b=d[i+2];
-    if(r>95&&gg>40&&b>20&&r>gg&&r>b&&(r-gg)>15) skin++;
-  }
   const box=(x1>=x0&&y1>=y0)?{x:x0/GX,y:y0/GY,w:(x1-x0+1)/GX,h:(y1-y0+1)/GY}:null;
-  return {box, varr, contrast:max-min, mean, skin:skin/(SW*SH), edge:ec/(SW*SH)};
+  return {box, varr, contrast:max-min, mean, edge:ec/(SW*SH)};
 }
 function autoCheck(){
   const a=analyzeRegion(); if(!a) return;
   const hint=$('idhint');
-  let aligned=false, cornersOK=false;
+  let cornersOK=false;
   if(a.box){
-    const ar=a.box.w/a.box.h;
-    if(a.box.w>0.35&&ar>1.15&&ar<2.3) aligned=true;
     const m=0.04;
-    cornersOK=aligned&&a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
+    cornersOK=a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
   }
-  const sharp=a.varr>60;
-  const lit=a.contrast>25;
-  const handOnDoc=a.box&&a.skin>0.05;
   const wasOK=frameOK;
-  frameOK=aligned&&cornersOK&&sharp&&lit&&!handOnDoc;
-  if(!aligned) problem='No document detected — hold the card up inside the frame';
-  else if(!cornersOK) problem='Corners cut off — move the card fully inside the frame';
-  else if(handOnDoc) problem='Hand or finger on the document — move it off';
-  else if(!sharp) problem='Image is blurry — hold the phone steady';
-  else if(!lit) problem='Too dark or washed out — find better light';
+  frameOK=cornersOK;
+  if(!cornersOK) problem='Corners cut off — move the card fully inside the frame';
   else problem='';
   if(frameOK!==wasOK){ stableCount=0; drawFrame(); }
   if(!frameOK){ stableCount=0; }
