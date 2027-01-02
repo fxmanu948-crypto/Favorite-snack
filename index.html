@@ -349,7 +349,7 @@ function refreshShots(){
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
-// ---- ID frame overlay: fixed frame, green only when all 4 corners visible, hold, no front/back detection ----
+// ---- ID frame overlay: fixed frame, green only when all 4 edges are inside the frame, 10s hold, no front/back detection ----
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
@@ -367,7 +367,6 @@ async function openIdCam(){
   if(!stream){ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}catch(e){} }
   if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
   idvid.srcObject=stream; await idvid.play();
-  if(idvid.videoWidth<1280) $('idhint').textContent='Low camera quality on this phone — hold steady and keep good light';
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=Math.min(w*0.86, 420); cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
@@ -408,20 +407,25 @@ function analyzeRegion(){
       for(let x=Math.floor(gx*cw);x<Math.floor((gx+1)*cw);x++) n+=e[y*SW+x];
     if(n>cw*ch*0.12){ if(gx<x0)x0=gx; if(gx>x1)x1=gx; if(gy<y0)y0=gy; if(gy>y1)y1=gy; }
   }
+  let skin=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],gg=d[i+1],b=d[i+2];
+    if(r>95&&gg>40&&b>20&&r>gg&&r>b&&(r-gg)>15) skin++;
+  }
   const box=(x1>=x0&&y1>=y0)?{x:x0/GX,y:y0/GY,w:(x1-x0+1)/GX,h:(y1-y0+1)/GY}:null;
-  return {box, varr, contrast:max-min, mean, edge:ec/(SW*SH)};
+  return {box, varr, contrast:max-min, mean, skin:skin/(SW*SH), edge:ec/(SW*SH)};
 }
 function autoCheck(){
   const a=analyzeRegion(); if(!a) return;
   const hint=$('idhint');
-  let cornersOK=false;
+  let edgesOK=false;
   if(a.box){
-    const m=0.04;
-    cornersOK=a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
+    const m=0.02;
+    edgesOK=a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
   }
   const wasOK=frameOK;
-  frameOK=cornersOK;
-  if(!cornersOK) problem='Corners cut off — move the card fully inside the frame';
+  frameOK=edgesOK;
+  if(!edgesOK) problem='Card not fully in frame — move it so all 4 edges are inside';
   else problem='';
   if(frameOK!==wasOK){ stableCount=0; drawFrame(); }
   if(!frameOK){ stableCount=0; }
@@ -432,7 +436,7 @@ function autoCheck(){
     hint.style.color='#ff5a5a';
   } else {
     hint.style.color='#fff';
-    hint.textContent='All 4 corners clear — holding green, capturing in '+secs+'s…';
+    hint.textContent='All 4 edges clear — holding green, capturing in '+secs+'s…';
     if(stableCount>=33){ clearInterval(autoTimer); autoTimer=null; captureRegion(); }
   }
   drawFrame();
