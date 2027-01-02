@@ -491,6 +491,7 @@ async function switchCam(){
     catch(e2){ return; }
   }
   idvid.srcObject=stream; await idvid.play();
+  await new Promise(res=>{ if(idvid.videoWidth) res(); else idvid.onloadedmetadata=()=>res(); });
   stableCount=0; frameOK=false; problem=''; drawFrame();
   flashLabel(facing==='environment'?'BACK':'FRONT');
 }
