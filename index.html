@@ -349,22 +349,58 @@ function refreshShots(){
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
-// ---- ID frame overlay: fixed frame, green only when a rectangular object fills 70–90% of the frame, 10s hold ----
+// ---- ID frame overlay: fixed frame, green only when a rectangular object fills 70-90% of the frame, 10s hold ----
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 let facing='environment';
+
+// FIX 2: ask for the back lens with ideal (not exact), and never fall back to a
+// bare {video:true} that silently hands you the front camera.
+async function getCamera(f){
+  const tries=[
+    {video:{facingMode:{ideal:f}, width:{ideal:1920}, height:{ideal:1080}}},
+    {video:{facingMode:{ideal:f}}}
+  ];
+  let lastErr=null;
+  for(const c of tries){
+    try{
+      const s=await navigator.mediaDevices.getUserMedia(c);
+      const t=s.getVideoTracks()[0];
+      const got=t&&t.getSettings?t.getSettings().facingMode:'?';
+      console.log('camera asked:',f,'| got:',t?t.label:'?','| facingMode:',got);
+      if(got&&got!==f) console.warn('browser gave the',got,'camera when',f,'was asked for');
+      return s;
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr;
+}
+
+// FIX 4: wait for a real decoded frame, not just metadata, so the canvas is never black.
+function waitForFrame(){
+  return new Promise(res=>{
+    if(idvid.readyState>=2 && idvid.videoWidth) return res();
+    let done=false;
+    const fin=()=>{ if(done) return; done=true; idvid.removeEventListener('loadeddata',fin); res(); };
+    idvid.addEventListener('loadeddata',fin);
+    setTimeout(fin,1500);
+  });
+}
 
 async function openIdCam(){
   idcam.style.display='block';
   idvid.setAttribute('playsinline',''); idvid.playsInline=true; idvid.muted=true;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
+    stream=await getCamera(facing);
   }catch(e){
-    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); }
-    catch(e2){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
+    alert('Camera permission needed to verify your ID.');
+    idcam.style.display='none';
+    return;
   }
-  idvid.srcObject=stream; await idvid.play();
-  await new Promise(res=>{ if(idvid.videoWidth) res(); else idvid.onloadedmetadata=()=>res(); });
+  idvid.srcObject=stream;
+  try{ await idvid.play(); }catch(e){}
+  await waitForFrame();
+  // FIX 4: read the frame size only after the layout has painted.
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=Math.min(w*0.86, 420); cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
@@ -440,15 +476,18 @@ function autoCheck(){
   }
   drawFrame();
 }
+// FIX 3: the source rect must be in VIDEO pixels, the destination in CANVAS pixels.
 function captureRegion(){
   const vw=idvid.videoWidth, vh=idvid.videoHeight;
   if(!vw) return;
   const scale=Math.max(cardW/vw, cardH/vh);
   const dw=vw*scale, dh=vh*scale;
-  const dx=cardX+(cardW-dw)/2, dy=cardY+(cardH-dh)/2;
+  const offX=cardX+(cardW-dw)/2, offY=cardY+(cardH-dh)/2;
+  const sx=(cardX-offX)/scale, sy=(cardY-offY)/scale;
+  const sw=cardW/scale, sh=cardH/scale;
   const c=document.createElement('canvas');
   c.width=Math.round(cardW); c.height=Math.round(cardH);
-  c.getContext('2d').drawImage(idvid,dx,dy,dw,dh,0,0,c.width,c.height);
+  c.getContext('2d').drawImage(idvid, sx, sy, sw, sh, 0, 0, c.width, c.height);
   c.toBlob(blob=>{ if(!blob) return; closeIdCam(); handleCapture(blob); },'image/jpeg',0.95);
 }
 let frameOK=false;
@@ -485,14 +524,20 @@ async function switchCam(){
   facing=(facing==='environment')?'user':'environment';
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
+    stream=await getCamera(facing);
   }catch(e){
-    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); }
-    catch(e2){ return; }
+    flashLabel(facing==='environment'?'NO BACK LENS':'NO FRONT LENS');
+    return;
   }
-  idvid.srcObject=stream; await idvid.play();
-  await new Promise(res=>{ if(idvid.videoWidth) res(); else idvid.onloadedmetadata=()=>res(); });
-  stableCount=0; frameOK=false; problem=''; drawFrame();
+  idvid.srcObject=stream;
+  try{ await idvid.play(); }catch(e){}
+  await waitForFrame();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  // FIX 1: restart the auto-check loop, otherwise the flipped feed is frozen and never captures.
+  stableCount=0; frameOK=false; problem='';
+  if(autoTimer) clearInterval(autoTimer);
+  autoTimer=setInterval(autoCheck,300);
+  drawFrame();
   flashLabel(facing==='environment'?'BACK':'FRONT');
 }
 $('idflip').addEventListener('click',switchCam);
@@ -522,11 +567,11 @@ async function handleCapture(blob){
 
 $('shoot').addEventListener('click',async()=>{
   if(!stream){
-    try{ stream = await navigator.mediaDevices.getUserMedia({video:true}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }
-    catch(e){
-      try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); $('cam').srcObject = stream; $('camwrap').style.display='block'; }
-      catch(e2){ alert('Camera permission needed to verify your ID.'); return; }
+    try{
+      stream=await getCamera(facing);
+      $('cam').srcObject=stream; $('camwrap').style.display='block';
     }
+    catch(e){ alert('Camera permission needed to verify your ID.'); return; }
   }
   openIdCam();
 });
@@ -696,5 +741,3 @@ $('copycode').addEventListener('click',async()=>{
   catch(e){ $('copycode').textContent='Select and copy'; }
 });
 </script>
-</body>
-</html>
