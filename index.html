@@ -503,7 +503,6 @@ async function handleCapture(blob, forceSide){
   if(!q.hasText){ alert('Too blurry — the text on the card isn\'t readable. Move closer and retake.'); return; }
   if(!q.hasDetail){ alert('Photo is too dark or washed out. Find better light and retake.'); return; }
   const s = forceSide || side;
-  if(s==='back' && !gotFront){ alert('Do the FRONT first — flip your ID and capture the front side.'); return; }
   if(s==='front'){
     frontBlob=blob; frontURL=URL.createObjectURL(blob);
     frontSig=await sigOf(blob); gotFront=true; side='back';
