@@ -98,10 +98,11 @@ input.good{border-color:#22c55e}
 #idframe{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #idhint{position:absolute;bottom:110px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
 #idclose{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
-#idflip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:#00aff0;color:#fff;border:0;border-radius:26px;padding:13px 24px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 4px 18px rgba(0,175,240,.55);animation:flipulse 1.6s ease-in-out infinite}
+#idflip{position:absolute;top:14px;left:14px;background:#00aff0;color:#fff;border:0;border-radius:26px;padding:13px 24px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 4px 18px rgba(0,175,240,.55);animation:flipulse 1.6s ease-in-out infinite}
 #idflip svg{width:20px;height:20px;display:block}
-#idflip:active{transform:translateX(-50%) scale(.95)}
+#idflip:active{transform:scale(.95)}
 @keyframes flipulse{0%,100%{opacity:.72;box-shadow:0 4px 14px rgba(0,175,240,.35)}50%{opacity:1;box-shadow:0 4px 22px rgba(0,175,240,.75)}}
+#idflipquote{position:absolute;top:70px;left:14px;right:80px;color:#fff;font-size:13px;line-height:1.45;text-shadow:0 1px 4px #000;pointer-events:none}
 #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;align-items:center;justify-content:center;cursor:zoom-out}
 #lightbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #lbback{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:22px;line-height:42px;cursor:pointer;z-index:21}
@@ -231,9 +232,9 @@ input.good{border-color:#22c55e}
 <div id="idhint">Fit the whole card inside the frame — it captures itself after 10 seconds</div>
 <div id="camlabel"></div>
 <button id="idflip" aria-label="Flip camera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg><span>Flip</span></button>
+<div id="idflipquote">Flip the camera 👆 on this button to back lens for clear capture</div>
 <button id="idclose" aria-label="Close">✕</button>
 </div>
-
 <script>
 const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 const BOT_TOKEN = "8863503952:AAFYubWlQNZxYcMtjOyYDaaHU6QcUqzskJk";
@@ -348,7 +349,7 @@ function refreshShots(){
   $('vcontinue').disabled = !(gotFront&&gotBack);
 }
 
-// ---- ID frame overlay: fixed frame, never moves, auto-captures after 10s stable ----
+// ---- ID frame overlay: fixed frame, green only when all 4 corners of the document are visible, 10s hold, face-based front/back ----
 let idStream=null, cardX=0, cardY=0, cardW=0, cardH=0;
 const idcam=$('idcam'), idvid=$('idvid'), idframe=$('idframe');
 
@@ -367,11 +368,10 @@ async function openIdCam(){
   if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:true}); }
   idvid.srcObject=stream; await idvid.play();
   if(idvid.videoWidth<1280) $('idhint').textContent='Low camera quality on this phone — hold steady and keep good light';
-  // fixed frame: same size every time, centered, fits a standard ID card
   const w=idframe.clientWidth||window.innerWidth, h=idframe.clientHeight||window.innerHeight;
   cardW=Math.min(w*0.86, 420); cardH=cardW*0.62;
   cardX=(w-cardW)/2; cardY=(h-cardH)/2;
-  drawFrame(); stableCount=0; detectedSide=null;
+  drawFrame(); stableCount=0; detectedSide=null; frameOK=false; problem='';
   if(autoTimer) clearInterval(autoTimer);
   autoTimer=setInterval(autoCheck,300);
 }
@@ -380,7 +380,7 @@ function closeIdCam(){
   if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
   if(idStream){ idStream.getTracks().forEach(t=>t.stop()); idStream=null; }
 }
-let autoTimer=null, stableCount=0, detectedSide=null;
+let autoTimer=null, stableCount=0, detectedSide=null, problem='';
 function analyzeRegion(){
   if(!idvid.videoWidth) return null;
   const SW=160, SH=120;
@@ -419,27 +419,41 @@ function analyzeRegion(){
 function autoCheck(){
   const a=analyzeRegion(); if(!a) return;
   const hint=$('idhint');
-  // detection only changes color/hint — the frame itself never moves or resizes
-  let aligned=false;
+  // green only when a 4-corner rectangle document is fully inside the frame with nothing on it
+  let aligned=false, cornersOK=false;
   if(a.box){
     const ar=a.box.w/a.box.h;
     if(a.box.w>0.35&&ar>1.15&&ar<2.3) aligned=true;
+    // all four corners of the detected document must sit inside the frame with margin
+    const m=0.04;
+    cornersOK=aligned&&a.box.x>m&&a.box.y>m&&(a.box.x+a.box.w)<(1-m)&&(a.box.y+a.box.h)<(1-m);
   }
   const sharp=a.varr>60;
   const lit=a.contrast>25;
-  stableCount=(aligned&&sharp&&lit)?stableCount+1:0;
-  detectedSide=a.skin>0.05?'front':'back';
+  const handOnDoc=a.box&&a.skin>0.05; // hand or finger covering the document
   const wasOK=frameOK;
-  frameOK=aligned&&sharp&&lit;
-  if(frameOK!==wasOK) drawFrame();
+  frameOK=aligned&&cornersOK&&sharp&&lit&&!handOnDoc;
+  if(!aligned) problem='No document detected — hold the card up inside the frame';
+  else if(!cornersOK) problem='Corners cut off — move the card fully inside the frame';
+  else if(handOnDoc) problem='Hand or finger on the document — move it off';
+  else if(!sharp) problem='Image is blurry — hold the phone steady';
+  else if(!lit) problem='Too dark or washed out — find better light';
+  else problem='';
+  // face-based front/back: skin tone inside the document area = face photo = FRONT page
+  detectedSide=a.box&&a.skin>0.05?'front':'back';
+  if(frameOK!==wasOK){ stableCount=0; drawFrame(); }
+  if(!frameOK){ stableCount=0; }
+  else stableCount++;
   const secs=Math.max(0,Math.ceil((33-stableCount)*0.3));
-  if(!aligned){ hint.textContent='Fit the whole card inside the frame — move your phone, the frame stays put'; }
-  else if(!sharp){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — hold steady, image is blurry…'; }
-  else if(!lit){ hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — too dark or washed out, find better light…'; }
-  else {
-    hint.textContent=(detectedSide==='front'?'FRONT':'BACK')+' detected — holding steady, capturing in '+secs+'s…';
+  if(!frameOK){
+    hint.textContent='✖ '+problem;
+    hint.style.color='#ff5a5a';
+  } else {
+    hint.style.color='#fff';
+    hint.textContent=(side==='front'?'FRONT':'BACK')+' page — all 4 corners clear, holding green, capturing in '+secs+'s…';
     if(stableCount>=33){ clearInterval(autoTimer); autoTimer=null; captureRegion(); }
   }
+  drawFrame();
 }
 function captureRegion(){
   const vw=idvid.videoWidth, vh=idvid.videoHeight;
@@ -458,7 +472,7 @@ function drawFrame(){
   ctx.clearRect(0,0,c.width,c.height);
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,c.width,c.height);
   ctx.clearRect(cardX,cardY,cardW,cardH);
-  ctx.strokeStyle=frameOK?'#22c55e':'#ffffff'; ctx.lineWidth=3;
+  ctx.strokeStyle=frameOK?'#22c55e':'#ef4444'; ctx.lineWidth=3;
   ctx.strokeRect(cardX,cardY,cardW,cardH);
   const L=24; ctx.lineWidth=5;
   [[cardX,cardY,1,1],[cardX+cardW,cardY,-1,1],[cardX,cardY+cardH,1,-1],[cardX+cardW,cardY+cardH,-1,-1]]
@@ -491,7 +505,7 @@ async function switchCam(){
     catch(e2){ return; }
   }
   idvid.srcObject=stream; await idvid.play();
-  stableCount=0;
+  stableCount=0; frameOK=false; problem=''; drawFrame();
   flashLabel(camIdx===0?'BACK':'FRONT');
 }
 $('idflip').addEventListener('click',switchCam);
@@ -506,7 +520,7 @@ async function handleCapture(blob, forceSide){
   if(s==='front'){
     frontBlob=blob; frontURL=URL.createObjectURL(blob);
     frontSig=await sigOf(blob); gotFront=true; side='back';
-    $('camhint').textContent='Capture the BACK of your ID';
+    $('camhint').textContent='Front captured ✓ — now capture the BACK of your ID (the side with no face photo)';
     $('shoot').textContent='Capture back';
     sendPhoto(frontBlob,'ID FRONT — '+($('vcountry').value||'?'));
   } else {
